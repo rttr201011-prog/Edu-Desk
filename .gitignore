@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+*.key
+*.pem
+*.db
+*.sqlite*
+*.log
+*.zip
+*.tar.gz
+.wrangler/
+.edudesk-local-db.json

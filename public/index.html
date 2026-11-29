@@ -966,6 +966,75 @@
     #toolbar { left: 8px; padding: 5px; }
     .tool-btn { width: 36px; height: 36px; }
   }
+
+@media (min-width: 769px) { #shapes-popover { position: fixed !important; left: 68px !important; top: auto !important; bottom: 16px !important; max-height: calc(100vh - 90px) !important; overflow-y: auto !important; } }
+/*MOB_TABS_ROW*/
+@media (max-width: 768px) {
+  #header { flex-wrap: wrap !important; height: auto !important; min-height: 44px !important; padding: 6px 8px !important; gap: 6px !important; }
+  .tabs-wrapper { order: 3 !important; flex: 1 0 100% !important; width: 100% !important; display: flex !important; align-items: center !important; overflow-x: auto !important; padding-top: 2px !important; }
+  .header-actions { margin-left: auto !important; }
+}
+
+/*MOB_HIDE_KEYS*/
+@media (pointer: coarse), (max-width: 1024px) {
+  #toolbar .tool-key { display: none !important; }
+}
+
+/*ED_SETTINGS_CSS*/
+@media (pointer: coarse), (max-width: 1024px) {
+  #ed-settings-btn { display: none !important; }
+  #toolbar .tool-shortcut, #toolbar .tool-key, #toolbar kbd, #toolbar button span:last-child { display: none !important; }
+}
+#ed-settings-modal {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,0.55);
+  display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px);
+}
+#ed-settings-modal.hidden { display: none !important; }
+.ed-set-box {
+  background: #fff; color: #0f172a; width: 420px; max-width: 92vw; max-height: 86vh;
+  border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); display: flex; flex-direction: column; overflow: hidden;
+  font-family: inherit;
+}
+.ed-set-head {
+  padding: 14px 18px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; font-size: 16px;
+}
+.ed-set-sub { padding: 10px 18px 6px; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+.ed-set-list { padding: 4px 18px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.ed-set-row {
+  display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px;
+}
+.ed-set-ctrl { display: flex; align-items: center; gap: 6px; }
+.ed-key-btn {
+  min-width: 72px; height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid #cbd5e1;
+  background: #fff; color: #0f172a; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.ed-key-btn.recording { background: #2563eb; color: #fff; border-color: #2563eb; }
+.ed-key-btn.empty { color: #94a3b8; font-weight: 500; }
+.ed-key-del {
+  width: 28px; height: 30px; border-radius: 7px; border: 1px solid #e2e8f0;
+  background: #fff; color: #ef4444; cursor: pointer; font-weight: 700;
+}
+.ed-key-del:hover { background: #fef2f2; }
+.ed-set-foot {
+  padding: 12px 18px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;
+}
+</style>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg?v=3">
+  <link rel="alternate icon" type="image/jpeg" href="/icon.jpg?v=3">
+  <link rel="apple-touch-icon" href="/icon.jpg?v=3">
+<style id="ed-dual-pen-css">
+.tool-btn[data-tool="pen"] svg,
+.tool-btn[data-tool="pen"] svg path,
+.tool-btn[data-tool="marker"] svg,
+.tool-btn[data-tool="marker"] svg path {
+  stroke: var(--pen-color, currentColor) !important;
+}
+.tool-btn[data-tool="pen"].pen-light-icon svg,
+.tool-btn[data-tool="marker"].pen-light-icon svg {
+  filter: drop-shadow(0 0 1.2px rgba(15, 23, 42, 0.95));
+}
 </style>
 </head>
 <body>
@@ -983,6 +1052,7 @@
     </div>
 
     <div class="header-actions">
+      <button id="ed-settings-btn" class="btn btn-sm" title="Настройки горячих клавиш">⚙ <span class="btn-text-hide-sm">Настройки</span></button>
       <button id="tour-open-btn" class="btn btn-sm" title="Интерактивное обучение">? <span class="btn-text-hide-sm">Обучение</span></button>
       <button id="export-json-btn" class="btn btn-sm" title="Экспорт всех досок в JSON">⬇️ <span class="btn-text-hide-sm">Экспорт</span></button>
       <button id="import-json-btn" class="btn btn-sm" title="Импорт досок из JSON">⬆️ <span class="btn-text-hide-sm">Импорт</span></button>
@@ -999,16 +1069,24 @@
       <button class="color-swatch" data-color="#2563eb" style="background:#2563eb;" title="Синий"></button>
       <button class="color-swatch" data-color="#dc2626" style="background:#dc2626;" title="Красный"></button>
       <button class="color-swatch" data-color="#16a34a" style="background:#16a34a;" title="Зелёный"></button>
+      <button class="color-swatch" data-color="#84cc16" style="background:#84cc16;" title="Салатовый"></button>
       <button class="color-swatch" data-color="#ea580c" style="background:#ea580c;" title="Оранжевый"></button>
+      <button class="color-swatch" data-color="#eab308" style="background:#eab308;" title="Жёлтый"></button>
       <button class="color-swatch" data-color="#9333ea" style="background:#9333ea;" title="Фиолетовый"></button>
       <button class="color-swatch" data-color="#ffffff" style="background:#ffffff;" title="Белый"></button>
       <input id="custom-color-input" type="color" class="color-picker-btn" value="#0f172a" title="Свой цвет">
     </div>
 
-    <div class="prop-group">
+    <div class="prop-group" id="thickness-prop-group" style="position:relative;">
       <span class="prop-label">Толщина:</span>
       <input id="stroke-size-slider" type="range" min="1" max="30" value="3" class="range-slider">
       <span id="stroke-size-label" class="size-badge">3px</span>
+      <div id="eraser-overlay" style="display:none;position:absolute;inset:-3px -5px;z-index:20;align-items:center;gap:4px;padding:0 5px;border-radius:8px;background:var(--panel-bg,#ffffff);border:1px solid var(--border,rgba(148,163,184,0.35));box-sizing:border-box;">
+        <button type="button" class="btn btn-sm ed-er-mode" data-er-mode="whole" title="Стирать объект целиком" style="padding:2px 5px;font-size:11px;line-height:1.2;flex-shrink:0;">Всё</button>
+        <button type="button" class="btn btn-sm ed-er-mode" data-er-mode="partial" title="Стирать кусочками" style="padding:2px 5px;font-size:11px;line-height:1.2;flex-shrink:0;">Кус.</button>
+        <input id="eraser-size-slider" type="range" min="6" max="30" value="16" class="range-slider" style="flex:1;min-width:0;width:100%;">
+        <span id="eraser-size-label" class="size-badge" style="flex-shrink:0;">16px</span>
+      </div>
     </div>
 
     <div class="prop-group">
@@ -1020,6 +1098,8 @@
     <div class="prop-group">
       <button id="add-axis-btn" class="btn btn-sm btn-primary" title="Добавить подвижную ось координат X/Y">+ Ось X/Y</button>
       <button id="bg-open-btn" class="btn btn-sm" title="Цвет и разметка фона">🎨 Фон</button>
+<button id="ref-open-btn" class="btn btn-sm">📚 Справочник</button>
+<button id="sym-open-btn" class="btn btn-sm">∑ Знаки</button>
     </div>
 
     <!-- Contextual Axis Properties -->
@@ -1042,7 +1122,7 @@
         <option value="#2563eb">Синий</option>
         <option value="#dc2626">Красный</option>
         <option value="#facc15">Жёлтый</option>
-      </select>
+      </select><button id="axis-fn-btn" class="btn btn-sm" type="button" title="Графики функций на этой оси">ƒ(x) График</button>
       <button id="axis-delete-btn" class="btn btn-sm btn-danger" type="button">Удалить ось</button>
     </div>
   </div>
@@ -1061,12 +1141,12 @@
         <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
         <span class="tool-key">H</span>
       </button>
-      <button class="tool-btn active" data-tool="pen" title="Перо (P)">
+      <button class="tool-btn active" data-tool="pen" title="Карандаш 1 (P)">
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span class="tool-key">P</span>
       </button>
-      <button class="tool-btn" data-tool="marker" title="Маркер (M)">
-        <svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+      <button class="tool-btn" data-tool="marker" title="Карандаш 2 (M)">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span class="tool-key">M</span>
       </button>
       <button class="tool-btn" data-tool="eraser" title="Ластик (E)">
@@ -1106,13 +1186,7 @@
 <!-- ===== SHAPES POPOVER ===== -->
 <div id="shapes-popover" class="popover hidden">
   <div class="popover-title">Выберите фигуру</div>
-  <div class="shapes-grid">
-    <button class="shape-opt active" data-shape="line">╱ Линия</button>
-    <button class="shape-opt" data-shape="arrow">↗ Стрелка</button>
-    <button class="shape-opt" data-shape="rect">▭ Прямоуг.</button>
-    <button class="shape-opt" data-shape="circle">◯ Круг</button>
-    <button class="shape-opt" data-shape="triangle">△ Треуг.</button>
-  </div>
+  <div class="shapes-grid"><div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#64748b;margin-top:4px">2D фигуры</div><button class="shape-opt active" data-shape="line"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M2 14L14 2"/></svg> Линия</button><button class="shape-opt" data-shape="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M2 14L14 2M8 2h6v6"/></svg> Стрелка</button><button class="shape-opt" data-shape="rect"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="2" y="3" width="12" height="10" rx="1"/></svg> Прямоуг.</button><button class="shape-opt" data-shape="circle"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="8" cy="8" r="6"/></svg> Круг</button><button class="shape-opt" data-shape="triangle"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M8 2L14 14H2Z"/></svg> Треуг.</button><button class="shape-opt" data-shape="rtriangle"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M3 2V14H14ZM3 11h3v3"/></svg> Прям. треуг.</button><button class="shape-opt" data-shape="parallelogram"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4 3h10l-2 10H2Z"/></svg> Параллелогр.</button><button class="shape-opt" data-shape="rhombus"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M8 2l5 6-5 6-5-6Z"/></svg> Ромб</button><div style="grid-column:1/-1;font-size:11px;font-weight:700;color:#64748b;margin-top:4px">3D фигуры</div><button class="shape-opt" data-shape="cube"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M2 5h8v9H2ZM2 5l4-3h8v9l-4 3M10 5l4-3"/></svg> Куб</button><button class="shape-opt" data-shape="pyramid"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M8 2L2 13l8 1 4-3ZM8 2l2 12"/></svg> Пирамида</button><button class="shape-opt" data-shape="cylinder"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/></svg> Цилиндр</button><button class="shape-opt" data-shape="cone"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M8 2L3 12c0 1.1 2.2 2 5 2s5-.9 5-2Z"/></svg> Конус</button><button class="shape-opt" data-shape="sphere"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="8" cy="8" r="6"/><path d="M2 8c0 1.7 2.7 3 6 3s6-1.3 6-3"/></svg> Шар</button></div>
   <label class="checkbox-row">
     <input type="checkbox" id="shape-fill-chk">
     <span>Заливать фигуру внутри</span>
@@ -1138,6 +1212,12 @@
     <button class="shape-opt" data-pattern="lines">☰ Линейка</button>
     <button class="shape-opt" data-pattern="none">▢ Чистый лист</button>
   </div>
+          <div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:var(--text-muted);">
+              <span>Яркость сетки</span><span id="bg-pattern-opacity-val">80%</span>
+            </div>
+            <input id="bg-pattern-opacity" type="range" min="0" max="100" value="80" style="width:100%;cursor:pointer;">
+          </div>
 </div>
 
 <!-- ===== CLOUD ACCOUNT MODAL ===== -->
@@ -1307,6 +1387,7 @@
       name,
       bgColor: '#ffffff',
       bgPattern: 'grid',
+        bgPatternOpacity: 80,
       camera: { x: 0, y: 0, zoom: 1 },
       objects: [],
       history: [],
@@ -1322,6 +1403,54 @@
 
   let currentTool = 'pen';
   let currentColor = '#0f172a';
+    const PEN1_DARK_DEFAULT = '#0f172a';
+    const PEN1_LIGHT_DEFAULT = '#ffffff';
+    let pen1Color = PEN1_DARK_DEFAULT;
+    let pen1Auto = true;
+    let pen2Color = '#dc2626';
+    let lastPenBg = null;
+    function isDarkColorHex(hex) {
+      if (!hex || typeof hex !== 'string') return false;
+      const m = hex.trim().match(/^#?([0-9a-f]{6})$/i);
+      if (!m) return false;
+      const n = parseInt(m[1], 16);
+      return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
+    }
+    function isVeryLightHex(hex) {
+      if (!hex || typeof hex !== 'string') return false;
+      const m = hex.trim().match(/^#?([0-9a-f]{6})$/i);
+      if (!m) return false;
+      const n = parseInt(m[1], 16);
+      return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 220;
+    }
+    function getDefaultPen1ForBg(bg) {
+      return isDarkColorHex(bg) ? PEN1_LIGHT_DEFAULT : PEN1_DARK_DEFAULT;
+    }
+    function updatePenIcons() {
+      const b1 = document.querySelector('#toolbar .tool-btn[data-tool="pen"]');
+      const b2 = document.querySelector('#toolbar .tool-btn[data-tool="marker"]');
+      if (b1) {
+        b1.style.setProperty('--pen-color', pen1Color);
+        b1.classList.toggle('pen-light-icon', isVeryLightHex(pen1Color));
+      }
+      if (b2) {
+        b2.style.setProperty('--pen-color', pen2Color);
+        b2.classList.toggle('pen-light-icon', isVeryLightHex(pen2Color));
+      }
+    }
+    function syncPen1WithBg(force) {
+      const tab = typeof getActiveTab === 'function' ? getActiveTab() : null;
+      const bg = (tab && tab.bgColor) ? tab.bgColor : '#ffffff';
+      if (!force && bg === lastPenBg) return;
+      lastPenBg = bg;
+      if (pen1Auto) {
+        pen1Color = getDefaultPen1ForBg(bg);
+        if (currentTool === 'pen' && typeof setColor === 'function') {
+          setColor(pen1Color, true);
+        }
+      }
+      updatePenIcons();
+    }
   let currentSize = 3;
   let currentShape = 'line';
   let currentShapeFill = false;
@@ -1369,6 +1498,7 @@
         name: t.name,
         bgColor: t.bgColor || '#ffffff',
         bgPattern: t.bgPattern || 'grid',
+          bgPatternOpacity: t.bgPatternOpacity ?? 80,
         camera: t.camera || { x: 0, y: 0, zoom: 1 },
         objects: t.objects || []
       }))
@@ -1382,6 +1512,7 @@
       name: t.name || `Ученик ${idx + 1}`,
       bgColor: t.bgColor || '#ffffff',
       bgPattern: t.bgPattern || 'grid',
+          bgPatternOpacity: t.bgPatternOpacity ?? 80,
       camera: {
         x: Number(t.camera && t.camera.x) || 0,
         y: Number(t.camera && t.camera.y) || 0,
@@ -1415,7 +1546,7 @@
     }
   }
 
-  function scheduleSave(broadcast = true) {
+  function scheduleSave(broadcast = true) { if (broadcast && typeof window.__onBoardSave === 'function') window.__onBoardSave();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
@@ -1532,64 +1663,178 @@
     c.fillRect(0, 0, w, h);
 
     const pattern = tab.bgPattern || 'grid';
+    const pMul = 0.2 + ((tab.bgPatternOpacity ?? 80) / 80) * 0.8;
     if (pattern === 'none') return;
 
     const dark = isColorDark(tab.bgColor || '#ffffff');
-    const step = 32;
+    const baseStep = 32;
     const zoom = tab.camera.zoom;
-    const scaledStep = step * zoom;
-    if (scaledStep < 6) return;
+
+    // До 4 уровней слияния 2x2 -> 1 (32 -> 64 -> 128 -> 256 -> 512)
+    const maxMerges = 4;
+    const rawLevel = Math.floor(-Math.log2(Math.max(zoom, 1e-6)));
+    const level = clamp(rawLevel, 0, maxMerges);
+    const minorStep = baseStep * Math.pow(2, level);
+    const minorPx = minorStep * zoom;
+    if (minorPx < 6) return;
+
+    // Плавное затухание промежуточных линий при сжатии клетки с 30px до 16px
+    const canMerge = level < maxMerges;
+    const rawFade = canMerge ? clamp((minorPx - 16) / (30 - 16), 0, 1) : 1;
+    const fade = rawFade * rawFade * (3 - 2 * rawFade);
 
     const leftWorld = tab.camera.x - (w / 2) / zoom;
     const topWorld = tab.camera.y - (h / 2) / zoom;
-    const startX = Math.floor(leftWorld / step) * step;
-    const startY = Math.floor(topWorld / step) * step;
     const rightWorld = tab.camera.x + (w / 2) / zoom;
     const bottomWorld = tab.camera.y + (h / 2) / zoom;
 
+    const ixStart = Math.floor(leftWorld / minorStep);
+    const ixEnd = Math.ceil(rightWorld / minorStep);
+    const iyStart = Math.floor(topWorld / minorStep);
+    const iyEnd = Math.ceil(bottomWorld / minorStep);
+
     c.save();
     if (pattern === 'grid') {
-      c.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.08)';
+      const baseA = (dark ? 0.24 : 0.18) * pMul;
+      const rgb = dark ? '255,255,255' : '15,23,42';
       c.lineWidth = 1;
-      c.beginPath();
-      for (let x = startX; x <= rightWorld; x += step) {
-        const sx = (x - tab.camera.x) * zoom + w / 2;
-        c.moveTo(sx, 0);
-        c.lineTo(sx, h);
-      }
-      for (let y = startY; y <= bottomWorld; y += step) {
-        const sy = (y - tab.camera.y) * zoom + h / 2;
-        c.moveTo(0, sy);
-        c.lineTo(w, sy);
-      }
-      c.stroke();
-    } else if (pattern === 'lines') {
-      c.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(37,99,235,0.13)';
-      c.lineWidth = 1;
-      c.beginPath();
-      for (let y = startY; y <= bottomWorld; y += step) {
-        const sy = (y - tab.camera.y) * zoom + h / 2;
-        c.moveTo(0, sy);
-        c.lineTo(w, sy);
-      }
-      c.stroke();
-    } else if (pattern === 'dots') {
-      c.fillStyle = dark ? 'rgba(255,255,255,0.32)' : 'rgba(15,23,42,0.22)';
-      const r = clamp(1.3 * Math.sqrt(zoom), 0.9, 2.5);
-      for (let x = startX; x <= rightWorld; x += step) {
-        const sx = (x - tab.camera.x) * zoom + w / 2;
-        for (let y = startY; y <= bottomWorld; y += step) {
-          const sy = (y - tab.camera.y) * zoom + h / 2;
-          c.beginPath();
-          c.arc(sx, sy, r, 0, Math.PI * 2);
-          c.fill();
+
+      if (!canMerge || fade >= 0.995) {
+        c.strokeStyle = `rgba(${rgb},${baseA.toFixed(3)})`;
+        c.beginPath();
+        for (let ix = ixStart; ix <= ixEnd; ix++) {
+          const sx = (ix * minorStep - tab.camera.x) * zoom + w / 2;
+          c.moveTo(sx, 0);
+          c.lineTo(sx, h);
         }
+        for (let iy = iyStart; iy <= iyEnd; iy++) {
+          const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+          c.moveTo(0, sy);
+          c.lineTo(w, sy);
+        }
+        c.stroke();
+      } else {
+        // Основные линии (остаются при слиянии)
+        c.strokeStyle = `rgba(${rgb},${baseA.toFixed(3)})`;
+        c.beginPath();
+        for (let ix = ixStart; ix <= ixEnd; ix++) {
+          if ((ix & 1) !== 0) continue;
+          const sx = (ix * minorStep - tab.camera.x) * zoom + w / 2;
+          c.moveTo(sx, 0);
+          c.lineTo(sx, h);
+        }
+        for (let iy = iyStart; iy <= iyEnd; iy++) {
+          if ((iy & 1) !== 0) continue;
+          const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+          c.moveTo(0, sy);
+          c.lineTo(w, sy);
+        }
+        c.stroke();
+
+        // Промежуточные линии (плавно исчезают)
+        if (fade > 0.01) {
+          c.strokeStyle = `rgba(${rgb},${(baseA * fade).toFixed(3)})`;
+          c.beginPath();
+          for (let ix = ixStart; ix <= ixEnd; ix++) {
+            if ((ix & 1) === 0) continue;
+            const sx = (ix * minorStep - tab.camera.x) * zoom + w / 2;
+            c.moveTo(sx, 0);
+            c.lineTo(sx, h);
+          }
+          for (let iy = iyStart; iy <= iyEnd; iy++) {
+            if ((iy & 1) === 0) continue;
+            const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+            c.moveTo(0, sy);
+            c.lineTo(w, sy);
+          }
+          c.stroke();
+        }
+      }
+    } else if (pattern === 'lines') {
+      const baseA = (dark ? 0.26 : 0.24) * pMul;
+      const rgb = dark ? '255,255,255' : '37,99,235';
+      c.lineWidth = 1;
+
+      if (!canMerge || fade >= 0.995) {
+        c.strokeStyle = `rgba(${rgb},${baseA.toFixed(3)})`;
+        c.beginPath();
+        for (let iy = iyStart; iy <= iyEnd; iy++) {
+          const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+          c.moveTo(0, sy);
+          c.lineTo(w, sy);
+        }
+        c.stroke();
+      } else {
+        c.strokeStyle = `rgba(${rgb},${baseA.toFixed(3)})`;
+        c.beginPath();
+        for (let iy = iyStart; iy <= iyEnd; iy++) {
+          if ((iy & 1) !== 0) continue;
+          const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+          c.moveTo(0, sy);
+          c.lineTo(w, sy);
+        }
+        c.stroke();
+
+        if (fade > 0.01) {
+          c.strokeStyle = `rgba(${rgb},${(baseA * fade).toFixed(3)})`;
+          c.beginPath();
+          for (let iy = iyStart; iy <= iyEnd; iy++) {
+            if ((iy & 1) === 0) continue;
+            const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+            c.moveTo(0, sy);
+            c.lineTo(w, sy);
+          }
+          c.stroke();
+        }
+      }
+    } else if (pattern === 'dots') {
+      const baseA = (dark ? 0.42 : 0.34) * pMul;
+      const rgb = dark ? '255,255,255' : '15,23,42';
+      const r = clamp(1.3 * Math.sqrt(minorPx / baseStep), 0.9, 2.5);
+
+      c.fillStyle = `rgba(${rgb},${baseA.toFixed(3)})`;
+      c.beginPath();
+      for (let ix = ixStart; ix <= ixEnd; ix++) {
+        if (canMerge && fade < 0.995 && (ix & 1) !== 0) continue;
+        const sx = (ix * minorStep - tab.camera.x) * zoom + w / 2;
+        for (let iy = iyStart; iy <= iyEnd; iy++) {
+          if (canMerge && fade < 0.995 && (iy & 1) !== 0) continue;
+          const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+          c.moveTo(sx + r, sy);
+          c.arc(sx, sy, r, 0, Math.PI * 2);
+        }
+      }
+      c.fill();
+
+      if (canMerge && fade < 0.995 && fade > 0.01) {
+        c.fillStyle = `rgba(${rgb},${(baseA * fade).toFixed(3)})`;
+        c.beginPath();
+        for (let ix = ixStart; ix <= ixEnd; ix++) {
+          const sx = (ix * minorStep - tab.camera.x) * zoom + w / 2;
+          for (let iy = iyStart; iy <= iyEnd; iy++) {
+            if ((ix & 1) === 0 && (iy & 1) === 0) continue;
+            const sy = (iy * minorStep - tab.camera.y) * zoom + h / 2;
+            c.moveTo(sx + r, sy);
+            c.arc(sx, sy, r, 0, Math.PI * 2);
+          }
+        }
+        c.fill();
       }
     }
     c.restore();
   }
 
-  function drawAxisObject(c, obj, bgColor, isSelected) {
+
+  function getRotHandle(o){
+  if(!o)return null;
+  let cx,cy,d;
+  if(o.type==="axis"){cx=o.x;cy=o.y;d=(clamp(Number(o.range)||8,2,50)+0.85)*clamp(Number(o.step)||32,20,80)*(o.scale||1)+30;}
+  else if(o.type==="shape"){cx=(o.x1+o.x2)/2;cy=(o.y1+o.y2)/2;d=Math.abs(o.y2-o.y1)/2+28;}
+  else return null;
+  const a=o.angle||0;
+  return {cx,cy,hx:cx+Math.sin(a)*d,hy:cy-Math.cos(a)*d};
+}
+function drawAxisObject(c, obj, bgColor, isSelected) {
     const range = clamp(Number(obj.range) || 8, 2, 50);
     const step = clamp(Number(obj.step) || 32, 20, 80);
     const halfLen = (range + 0.85) * step;
@@ -1605,6 +1850,7 @@
 
     c.save();
     c.translate(obj.x, obj.y);
+  if(obj.angle)c.rotate(obj.angle);if(obj.scale)c.scale(obj.scale,obj.scale);
 
     if (isSelected) {
       c.save();
@@ -1729,6 +1975,7 @@
     c.strokeText('Y', 0, -halfLen - 8);
     c.fillStyle = strokeColor;
     c.fillText('Y', 0, -halfLen - 8);
+      if(window.edDrawAxisFunctions)window.edDrawAxisFunctions(c,obj,range,step,halfLen);
 
     c.restore();
   }
@@ -1777,6 +2024,7 @@
         c.stroke();
       }
     } else if (obj.type === 'shape') {
+    if(obj.angle){const rcx=(obj.x1+obj.x2)/2,rcy=(obj.y1+obj.y2)/2;c.translate(rcx,rcy);c.rotate(obj.angle);c.translate(-rcx,-rcy);}
       c.strokeStyle = obj.color || '#0f172a';
       c.fillStyle = obj.color || '#0f172a';
       c.lineWidth = obj.size || 3;
@@ -1843,8 +2091,68 @@
           c.restore();
         }
         c.stroke();
+    } else if (shape === "rtriangle") {
+      c.beginPath();c.moveTo(x1,y1);c.lineTo(x1,y2);c.lineTo(x2,y2);c.closePath();
+      if(filled){c.save();c.globalAlpha=0.25;c.fill();c.restore();}c.stroke();
+    } else if (shape === "parallelogram") {
+      const lx=Math.min(x1,x2),rx=Math.max(x1,x2),ty=Math.min(y1,y2),by=Math.max(y1,y2),sh=(rx-lx)*0.22;
+      c.beginPath();c.moveTo(lx+sh,ty);c.lineTo(rx,ty);c.lineTo(rx-sh,by);c.lineTo(lx,by);c.closePath();
+      if(filled){c.save();c.globalAlpha=0.25;c.fill();c.restore();}c.stroke();
+    } else if (shape === "rhombus") {
+      const cx=(x1+x2)/2,cy=(y1+y2)/2;
+      c.beginPath();c.moveTo(cx,y1);c.lineTo(x2,cy);c.lineTo(cx,y2);c.lineTo(x1,cy);c.closePath();
+      if(filled){c.save();c.globalAlpha=0.25;c.fill();c.restore();}c.stroke();
+    } else if (["cube","pyramid","cylinder","cone","sphere"].includes(shape)) {
+      const lx=Math.min(x1,x2),rx=Math.max(x1,x2),ty=Math.min(y1,y2),by=Math.max(y1,y2),w=rx-lx,h=by-ty,dx=w*0.25,dy=h*0.2;
+      if(shape==="cube"){
+        if(filled){
+          c.save();c.globalAlpha=0.25;
+          c.beginPath();c.moveTo(lx,ty+dy);c.lineTo(lx+dx,ty);c.lineTo(rx,ty);c.lineTo(rx,by-dy);c.lineTo(rx-dx,by);c.lineTo(lx,by);c.closePath();c.fill();
+          c.restore();
+        }
+        c.strokeRect(lx,ty+dy,w-dx,h-dy);
+        c.beginPath();c.moveTo(lx,ty+dy);c.lineTo(lx+dx,ty);c.lineTo(rx,ty);c.lineTo(rx-dx,ty+dy);
+        c.moveTo(rx,ty);c.lineTo(rx,by-dy);c.lineTo(rx-dx,by);c.stroke();
+        c.save();c.setLineDash([5,5]);c.beginPath();c.moveTo(lx+dx,ty);c.lineTo(lx+dx,by-dy);c.lineTo(lx,by);c.moveTo(lx+dx,by-dy);c.lineTo(rx,by-dy);c.stroke();c.restore();
+      }else if(shape==="pyramid"){
+        const ax=(lx+rx)/2,ay=ty;
+        if(filled){
+          c.save();c.globalAlpha=0.25;
+          c.beginPath();c.moveTo(ax,ay);c.lineTo(lx,by-dy*0.4);c.lineTo(lx+w*0.65,by);c.lineTo(rx,by-dy);c.closePath();c.fill();
+          c.restore();
+        }
+        c.beginPath();c.moveTo(ax,ay);c.lineTo(lx,by-dy*0.4);c.lineTo(lx+w*0.65,by);c.lineTo(rx,by-dy);c.lineTo(ax,ay);c.moveTo(ax,ay);c.lineTo(lx+w*0.65,by);c.stroke();
+        c.save();c.setLineDash([5,5]);c.beginPath();c.moveTo(lx,by-dy*0.4);c.lineTo(rx,by-dy);c.stroke();c.restore();
+      }else if(shape==="cylinder"){
+        const cx=(lx+rx)/2,r=w/2,ry=Math.max(6,h*0.14);
+        if(filled){
+          c.save();c.globalAlpha=0.25;
+          c.beginPath();c.ellipse(cx,ty+ry,r,ry,0,Math.PI,0);c.lineTo(rx,by-ry);c.ellipse(cx,by-ry,r,ry,0,0,Math.PI);c.closePath();c.fill();
+          c.restore();
+        }
+        c.beginPath();c.ellipse(cx,ty+ry,r,ry,0,0,Math.PI*2);c.moveTo(lx,ty+ry);c.lineTo(lx,by-ry);c.moveTo(rx,ty+ry);c.lineTo(rx,by-ry);c.stroke();
+        c.beginPath();c.ellipse(cx,by-ry,r,ry,0,0,Math.PI);c.stroke();
+        c.save();c.setLineDash([5,5]);c.beginPath();c.ellipse(cx,by-ry,r,ry,0,Math.PI,Math.PI*2);c.stroke();c.restore();
+      }else if(shape==="cone"){
+        const cx=(lx+rx)/2,r=w/2,ry=Math.max(6,h*0.14);
+        if(filled){
+          c.save();c.globalAlpha=0.25;
+          c.beginPath();c.moveTo(cx,ty);c.lineTo(lx,by-ry);c.ellipse(cx,by-ry,r,ry,0,Math.PI,0,true);c.closePath();c.fill();
+          c.restore();
+        }
+        c.beginPath();c.moveTo(cx,ty);c.lineTo(lx,by-ry);c.moveTo(cx,ty);c.lineTo(rx,by-ry);c.stroke();
+        c.beginPath();c.ellipse(cx,by-ry,r,ry,0,0,Math.PI);c.stroke();
+        c.save();c.setLineDash([5,5]);c.beginPath();c.ellipse(cx,by-ry,r,ry,0,Math.PI,Math.PI*2);c.stroke();c.restore();
+      }else if(shape==="sphere"){
+        const cx=(lx+rx)/2,cy=(ty+by)/2,r=Math.min(w,h)/2;
+        c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);
+        if(filled){c.save();c.globalAlpha=0.25;c.fill();c.restore();}
+        c.stroke();
+        c.beginPath();c.ellipse(cx,cy,r,r*0.32,0,0,Math.PI);c.stroke();
+        c.save();c.setLineDash([5,5]);c.beginPath();c.ellipse(cx,cy,r,r*0.32,0,Math.PI,Math.PI*2);c.stroke();c.restore();
       }
-    } else if (obj.type === 'text') {
+    }
+  } else if (obj.type === "text") {
       const fontSize = obj.fontSize || 20;
       c.font = `600 ${fontSize}px Inter, sans-serif`;
       c.fillStyle = obj.color || '#0f172a';
@@ -1871,8 +2179,45 @@
     c.restore();
   }
 
-  function render() {
+    const CURSOR_STYLE_KEY = 'ed_cursor_style_v1';
+  const PEN_CURSOR_INNER = '<path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>';
+  function getDrawCursor() {
+    if (currentTool === 'eraser' && typeof eraserMode !== 'undefined' && eraserMode === 'partial') {
+      const d = Math.max(8, Math.min(34, Math.round(eraserSize || 16)));
+      const half = Math.round(d / 2);
+      const rad = Math.max(2, half - 1.5);
+      const tab = getActiveTab();
+      const dark = isColorDark((tab && tab.bgColor) || '#ffffff');
+      const strokeCol = dark ? '#f8fafc' : '#0f172a';
+      const fillCol = dark ? 'rgba(248,250,252,0.12)' : 'rgba(15,23,42,0.08)';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + d + '" height="' + d + '" viewBox="0 0 ' + d + ' ' + d + '"><circle cx="' + half + '" cy="' + half + '" r="' + rad + '" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="1.5"/></svg>';
+      return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") ' + half + ' ' + half + ', crosshair';
+    }
+    if (currentTool === 'eraser') {
+      const tab = getActiveTab();
+      const dark = isColorDark((tab && tab.bgColor) || '#ffffff');
+      const col = dark ? '#f8fafc' : '#0f172a';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="m5 11 9 9"/></svg>';
+      return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 6 20, crosshair';
+    }
+    let mode = 'crosshair';
+    try { mode = localStorage.getItem(CURSOR_STYLE_KEY) || 'crosshair'; } catch (e) {}
+    if (mode !== 'pen') return 'crosshair';
     const tab = getActiveTab();
+    const dark = isColorDark((tab && tab.bgColor) || '#ffffff');
+    const col = dark ? '#f8fafc' : '#0f172a';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PEN_CURSOR_INNER + '</svg>';
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 3 20, crosshair';
+  }
+  window.refreshBoardCursor = function () {
+    if (typeof updateCursor === 'function') updateCursor();
+    else if (currentTool !== 'pan' && currentTool !== 'select' && currentTool !== 'text') canvas.style.cursor = getDrawCursor();
+  };
+
+  function render() {
+    if (typeof canvas !== 'undefined' && currentTool !== 'pan' && currentTool !== 'select' && currentTool !== 'text' && !spacePressed) { const _c = getDrawCursor(); if (canvas.style.cursor !== _c) canvas.style.cursor = _c; }
+    const tab = getActiveTab();
+      syncPen1WithBg(false);
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -1903,7 +2248,9 @@
       }
     }
 
-    if (draftObj) {
+    if(selectedId){const so=tab.objects.find(o=>o.id===selectedId),rh=getRotHandle(so);if(rh){ctx.save();ctx.strokeStyle="#2563eb";ctx.lineWidth=1.5/tab.camera.zoom;ctx.beginPath();ctx.moveTo(rh.cx,rh.cy);ctx.lineTo(rh.hx,rh.hy);ctx.stroke();ctx.fillStyle="#2563eb";ctx.beginPath();ctx.arc(rh.hx,rh.hy,7/tab.camera.zoom,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2/tab.camera.zoom;ctx.stroke();ctx.restore();}}
+if(selectedId){const so=tab.objects.find(o=>o.id===selectedId);if(so&&so.type==="image"){const r=7/tab.camera.zoom,pts=[[so.x,so.y],[so.x+so.w,so.y],[so.x,so.y+so.h],[so.x+so.w,so.y+so.h]];ctx.save();ctx.fillStyle="#fff";ctx.strokeStyle="#2563eb";ctx.lineWidth=2/tab.camera.zoom;for(const [hx,hy] of pts){ctx.beginPath();ctx.arc(hx,hy,r,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.restore();}}
+  if (draftObj) {
       drawObject(ctx, draftObj, tab.bgColor, false);
     }
 
@@ -2000,16 +2347,22 @@
   }
 
   function hitTestObject(obj, wx, wy, tol) {
+    const hitPoly = (pts, t, closed = true) => {
+      for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        if (distToSegment(wx, wy, a[0], a[1], b[0], b[1]) <= t) return true;
+      }
+      return false;
+    };
     if (obj.type === 'axis') {
-      const half = ((Number(obj.range) || 8) + 0.85) * (Number(obj.step) || 32);
-      const hitTol = Math.max(14, tol);
-      const onX = Math.abs(wy - obj.y) <= hitTol && Math.abs(wx - obj.x) <= half + 12;
-      const onY = Math.abs(wx - obj.x) <= hitTol && Math.abs(wy - obj.y) <= half + 12;
-      return onX || onY;
+      const sc = obj.scale || 1, half = ((Number(obj.range) || 8) + 0.85) * (Number(obj.step) || 32) * sc;
+      const dx = wx - obj.x, dy = wy - obj.y, a = -(obj.angle || 0), ca = Math.cos(a), sa = Math.sin(a);
+      const lx = dx * ca - dy * sa, ly = dx * sa + dy * ca, hitTol = Math.max(5, tol);
+      return (Math.abs(ly) <= hitTol && Math.abs(lx) <= half + 6) || (Math.abs(lx) <= hitTol && Math.abs(ly) <= half + 6);
     }
     if (obj.type === 'stroke') {
       const pts = obj.points || [];
-      const t = Math.max(tol, (obj.size || 3) / 2 + 5);
+      const t = Math.max(tol, (obj.size || 3) / 2 + 2);
       if (pts.length === 1) return Math.hypot(wx - pts[0].x, wy - pts[0].y) <= t;
       for (let i = 1; i < pts.length; i++) {
         if (distToSegment(wx, wy, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y) <= t) return true;
@@ -2019,11 +2372,33 @@
     if (obj.type === 'shape') {
       const b = getObjectBounds(obj);
       if (!b) return false;
-      const t = Math.max(tol, (obj.size || 3) / 2 + 6);
+      const t = Math.max(tol, (obj.size || 3) / 2 + 2);
       if (obj.shape === 'line' || obj.shape === 'arrow') {
         return distToSegment(wx, wy, obj.x1, obj.y1, obj.x2, obj.y2) <= t;
       }
-      return wx >= b.x - t && wx <= b.x + b.w + t && wy >= b.y - t && wy <= b.y + b.h + t;
+      if (wx < b.x - t || wx > b.x + b.w + t || wy < b.y - t || wy > b.y + b.h + t) return false;
+      const sh = String(obj.shape || '').toLowerCase();
+      if (sh === 'ellipse' || sh === 'circle' || sh === 'sphere') {
+        const cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2, ry = b.h / 2;
+        if (rx < 2 || ry < 2) return true;
+        const pts = [];
+        for (let i = 0; i < 36; i++) {
+          const ang = (i / 36) * Math.PI * 2;
+          pts.push([cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry]);
+        }
+        return hitPoly(pts, t, true);
+      }
+      if (sh === 'triangle') {
+        return hitPoly([[b.x + b.w / 2, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]], t, true);
+      }
+      if (sh === 'righttriangle' || sh === 'right-triangle' || sh === 'right_triangle') {
+        return hitPoly([[b.x, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]], t, true);
+      }
+      if (sh === 'diamond' || sh === 'rhombus') {
+        const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        return hitPoly([[cx, b.y], [b.x + b.w, cy], [cx, b.y + b.h], [b.x, cy]], t, true);
+      }
+      return hitPoly([[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]], t, true);
     }
     const b = getObjectBounds(obj);
     if (!b) return false;
@@ -2032,18 +2407,17 @@
 
   function findTopObjectAt(wx, wy) {
     const tab = getActiveTab();
-    const tol = 10 / tab.camera.zoom;
+    const tol = 6 / tab.camera.zoom;
     const ordered = [
-      ...tab.objects.filter(o => o.type !== 'axis' && o.type !== 'image' && o.type !== 'fill'),
+      ...tab.objects.filter(o => o.type === 'image' || o.type === 'fill'),
       ...tab.objects.filter(o => o.type === 'axis'),
-      ...tab.objects.filter(o => o.type === 'image' || o.type === 'fill')
+      ...tab.objects.filter(o => o.type !== 'axis' && o.type !== 'image' && o.type !== 'fill')
     ];
     for (let i = ordered.length - 1; i >= 0; i--) {
       if (hitTestObject(ordered[i], wx, wy, tol)) return ordered[i];
     }
     return null;
   }
-
   function moveObject(obj, snapshot, dx, dy) {
     if (obj.type === 'stroke') {
       obj.points = snapshot.points.map(p => ({ x: p.x + dx, y: p.y + dy }));
@@ -2264,16 +2638,11 @@
   }
 
   function updateCursor() {
-    if (spacePressed || currentTool === 'pan') {
-      canvas.style.cursor = interactionMode === 'pan' ? 'grabbing' : 'grab';
-    } else if (currentTool === 'select') {
-      canvas.style.cursor = 'default';
-    } else if (currentTool === 'text') {
-      canvas.style.cursor = 'text';
-    } else {
-      canvas.style.cursor = 'crosshair';
-    }
-  }
+  if (spacePressed || currentTool === "pan") canvas.style.cursor = interactionMode === "pan" ? "grabbing" : "grab";
+  else if (currentTool === "select") canvas.style.cursor = "default";
+  else if (currentTool === "text") canvas.style.cursor = "text";
+  else canvas.style.cursor = getDrawCursor();
+}
 
   canvas.addEventListener('pointerdown', (e) => {
     closePopovers();
@@ -2286,7 +2655,7 @@
     const world = screenToWorld(pt.x, pt.y);
     const tab = getActiveTab();
 
-    isPointerDown = true;
+    if(window.__edBlockTouch)return;window.__edDownLen=tab.objects.length;window.__edDownTs=Date.now();isPointerDown = true;
     activePointerId = e.pointerId;
     canvas.setPointerCapture(e.pointerId);
 
@@ -2320,7 +2689,9 @@
     }
 
     if (currentTool === 'select') {
-      const hit = findTopObjectAt(world.x, world.y);
+      const selObj=selectedId&&tab.objects.find(o=>o.id===selectedId),rh=getRotHandle(selObj);if(rh&&Math.hypot(world.x-rh.hx,world.y-rh.hy)<=22/tab.camera.zoom){interactionMode="rotate";pushHistory(tab);return;}
+if(selObj&&selObj.type==="image"){const w0=Math.max(1,selObj.w||100),h0=Math.max(1,selObj.h||100),hs=[{x:selObj.x,y:selObj.y,ax:selObj.x+w0,ay:selObj.y+h0,sx:-1,sy:-1},{x:selObj.x+w0,y:selObj.y,ax:selObj.x,ay:selObj.y+h0,sx:1,sy:-1},{x:selObj.x,y:selObj.y+h0,ax:selObj.x+w0,ay:selObj.y,sx:-1,sy:1},{x:selObj.x+w0,y:selObj.y+h0,ax:selObj.x,ay:selObj.y,sx:1,sy:1}];for(const h of hs){if(Math.hypot(world.x-h.x,world.y-h.y)<=22/tab.camera.zoom){interactionMode="resize_img";window.__edImgRes={ax:h.ax,ay:h.ay,sx:h.sx,sy:h.sy,w0,h0};pushHistory(tab);return;}}}
+    const hit = findTopObjectAt(world.x, world.y);
       selectedId = hit ? hit.id : null;
       updateAxisBarUI();
       render();
@@ -2337,17 +2708,9 @@
 
     if (currentTool === 'eraser') {
       interactionMode = 'erase';
-      const hit = findTopObjectAt(world.x, world.y);
-      if (hit) {
-        pushHistory(tab);
-        tab.objects = tab.objects.filter(o => o.id !== hit.id);
-        if (selectedId === hit.id) {
-          selectedId = null;
-          updateAxisBarUI();
-        }
-        render();
-        scheduleSave();
-      }
+      erasePushedHistory = false;
+      lastErasePos = { x: world.x, y: world.y };
+      applyEraserStep(tab, world.x, world.y, world.x, world.y);
       return;
     }
 
@@ -2359,8 +2722,8 @@
         id: uid('str'),
         type: 'stroke',
         color: currentColor,
-        size: currentTool === 'marker' ? Math.max(12, currentSize * 3) : currentSize,
-        opacity: currentTool === 'marker' ? 0.35 : 1,
+        size: currentSize,
+        opacity: 1,
         points: [{ x: world.x, y: world.y }]
       };
       render();
@@ -2371,13 +2734,14 @@
       interactionMode = 'shape';
       selectedId = null;
       updateAxisBarUI();
+      const fillChk = document.getElementById('shape-fill-chk');
       draftObj = {
         id: uid('shp'),
         type: 'shape',
         shape: currentShape,
         color: currentColor,
         size: currentSize,
-        filled: currentShapeFill,
+        filled: fillChk ? fillChk.checked : currentShapeFill,
         x1: world.x,
         y1: world.y,
         x2: world.x,
@@ -2422,7 +2786,9 @@
       return;
     }
 
-    if (interactionMode === 'drag' && selectedId && dragObjSnapshot) {
+    if(interactionMode==="rotate"&&selectedId){const o=tab.objects.find(x=>x.id===selectedId),rh=getRotHandle(o);if(rh){o.angle=Math.atan2(world.x-rh.cx,-(world.y-rh.cy));render();}return;}
+if(interactionMode==="resize_img"&&selectedId&&window.__edImgRes){const o=tab.objects.find(x=>x.id===selectedId),R=window.__edImgRes;if(o&&o.type==="image"){const dx=(world.x-R.ax)*R.sx,dy=(world.y-R.ay)*R.sy;let nw,nh;if(e&&e.shiftKey){nw=Math.max(24,dx);nh=Math.max(24,dy);}else{const t=Math.max(24/R.w0,24/R.h0,(dx*R.w0+dy*R.h0)/(R.w0*R.w0+R.h0*R.h0));nw=R.w0*t;nh=R.h0*t;}o.w=nw;o.h=nh;o.x=R.sx===1?R.ax:R.ax-nw;o.y=R.sy===1?R.ay:R.ay-nh;render();}return;}
+  if (interactionMode === 'drag' && selectedId && dragObjSnapshot) {
       const obj = tab.objects.find(o => o.id === selectedId);
       if (obj) {
         moveObject(obj, dragObjSnapshot, world.x - dragStartWorld.x, world.y - dragStartWorld.y);
@@ -2432,16 +2798,9 @@
     }
 
     if (interactionMode === 'erase') {
-      const hit = findTopObjectAt(world.x, world.y);
-      if (hit) {
-        tab.objects = tab.objects.filter(o => o.id !== hit.id);
-        if (selectedId === hit.id) {
-          selectedId = null;
-          updateAxisBarUI();
-        }
-        render();
-        scheduleSave();
-      }
+      const prev = lastErasePos || { x: world.x, y: world.y };
+      applyEraserStep(tab, prev.x, prev.y, world.x, world.y);
+      lastErasePos = { x: world.x, y: world.y };
     }
   });
 
@@ -2455,7 +2814,7 @@
       draftObj = null;
       render();
       scheduleSave();
-    } else if (interactionMode === 'drag') {
+    } else if (interactionMode === 'drag' || interactionMode === 'rotate' || interactionMode === 'resize_img') { window.__edImgRes = null;
       scheduleSave();
     } else if (interactionMode === 'pan') {
       scheduleSave(false);
@@ -2471,16 +2830,12 @@
   canvas.addEventListener('pointerup', finishPointer);
   canvas.addEventListener('pointercancel', finishPointer);
 
-  canvas.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const pt = getCanvasCoords(e);
-    const tab = getActiveTab();
-    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-    setZoom(tab.camera.zoom * factor, pt.x, pt.y);
-  }, { passive: false });
+  canvas.addEventListener("wheel",(e)=>{e.preventDefault();const pt=getCanvasCoords(e),tab=getActiveTab(),sa=selectedId&&tab.objects.find(o=>o.id===selectedId&&o.type==="axis");if(sa){sa.scale=clamp((sa.scale||1)*(e.deltaY<0?1.1:1/1.1),0.3,4);scheduleSave();render();return;}const stxt=selectedId&&tab.objects.find(o=>o.id===selectedId&&o.type==="text");if(stxt){const isSym=String(stxt.text||"").trim().length<=2;stxt.fontSize=Math.round(clamp((Number(stxt.fontSize)||(isSym?160:20))*(e.deltaY<0?1.1:1/1.1),isSym?160:10,isSym?480:160)*10)/10;scheduleSave();render();return;}const f=e.deltaY<0?1.12:1/1.12;setZoom(tab.camera.zoom*f,pt.x,pt.y);},{passive:false});
 
   // ===== CTRL+V IMAGE PASTE =====
-  window.addEventListener('paste', (e) => {
+  window._onPasteImg=(e)=>window.dispatchEvent(Object.assign(new Event("paste"),{clipboardData:e.clipboardData}));
+window._dropImgAt=(src,w,h,cx,cy)=>{const t=getActiveTab(),r=canvas.getBoundingClientRect(),x=t.camera.x+(cx-r.left-r.width/2)/t.camera.zoom,y=t.camera.y+(cy-r.top-r.height/2)/t.camera.zoom;pushHistory(t);t.objects.push({id:uid("img"),type:"image",x:x-w/2,y:y-h/2,w,h,src});scheduleSave();render();setTimeout(render,80);};
+window.addEventListener('paste', (e) => {
     const activeEl = document.activeElement;
     if (activeEl && (['INPUT', 'TEXTAREA'].includes(activeEl.tagName) || activeEl.isContentEditable)) return;
     const items = e.clipboardData && e.clipboardData.items;
@@ -2656,11 +3011,148 @@
     bgPopover.classList.add('hidden');
   }
 
+  const ERASER_MODE_KEY = 'ed_eraser_mode_v1';
+  const ERASER_SIZE_KEY = 'ed_eraser_size_v1';
+  let eraserMode = (() => { try { return localStorage.getItem(ERASER_MODE_KEY) === 'partial' ? 'partial' : 'whole'; } catch (e) { return 'whole'; } })();
+  let eraserSize = (() => { try { const v = Number(localStorage.getItem(ERASER_SIZE_KEY)); return Number.isFinite(v) && v >= 6 && v <= 30 ? v : 16; } catch (e) { return 16; } })();
+  let lastErasePos = null;
+  let erasePushedHistory = false;
+
+  function syncEraserUI() {
+    const ov = document.getElementById('eraser-overlay');
+    const erSlider = document.getElementById('eraser-size-slider');
+    const erLabel = document.getElementById('eraser-size-label');
+    const isEr = currentTool === 'eraser';
+    if (ov) {
+      ov.style.display = isEr ? 'flex' : 'none';
+      const bar = ov.closest('#topbar, .topbar, header') || ov.parentElement;
+      if (bar) {
+        const bg = getComputedStyle(bar).backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') ov.style.background = bg;
+      }
+      ov.querySelectorAll('.ed-er-mode').forEach(b => {
+        b.classList.toggle('btn-primary', b.dataset.erMode === eraserMode);
+      });
+    }
+    if (erSlider) {
+      erSlider.value = String(eraserSize);
+      erSlider.style.opacity = eraserMode === 'partial' ? '1' : '0.45';
+    }
+    if (erLabel) {
+      erLabel.textContent = eraserSize + 'px';
+      erLabel.style.opacity = eraserMode === 'partial' ? '1' : '0.45';
+    }
+    if (typeof window.refreshBoardCursor === 'function') window.refreshBoardCursor();
+  }
+
+  function eraseStrokePieces(tab, x1, y1, x2, y2) {
+    const rWorld = (eraserSize / 2) / (tab.camera.zoom || 1);
+    const minEx = Math.min(x1, x2) - rWorld;
+    const maxEx = Math.max(x1, x2) + rWorld;
+    const minEy = Math.min(y1, y2) - rWorld;
+    const maxEy = Math.max(y1, y2) + rWorld;
+    const step = Math.max(1.5, rWorld * 0.3);
+    let changed = false;
+    const nextObjects = [];
+
+    for (const obj of tab.objects) {
+      if (!obj || obj.type !== 'stroke' || !Array.isArray(obj.points) || !obj.points.length) {
+        nextObjects.push(obj);
+        continue;
+      }
+      const pad = (obj.size || 3) * 0.35;
+      const rEff = rWorld + pad;
+      let bMinX = Infinity, bMinY = Infinity, bMaxX = -Infinity, bMaxY = -Infinity;
+      for (const p of obj.points) {
+        if (p.x < bMinX) bMinX = p.x;
+        if (p.y < bMinY) bMinY = p.y;
+        if (p.x > bMaxX) bMaxX = p.x;
+        if (p.y > bMaxY) bMaxY = p.y;
+      }
+      if (bMaxX < minEx - pad || bMinX > maxEx + pad || bMaxY < minEy - pad || bMinY > maxEy + pad) {
+        nextObjects.push(obj);
+        continue;
+      }
+      const dense = [obj.points[0]];
+      for (let i = 1; i < obj.points.length; i++) {
+        const a = obj.points[i - 1], b = obj.points[i];
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        if (dist > step) {
+          const n = Math.min(180, Math.ceil(dist / step));
+          for (let k = 1; k <= n; k++) {
+            const t = k / n;
+            dense.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+          }
+        } else {
+          dense.push(b);
+        }
+      }
+      const pieces = [];
+      let cur = [];
+      let objTouched = false;
+      for (const pt of dense) {
+        if (distToSegment(pt.x, pt.y, x1, y1, x2, y2) <= rEff) {
+          objTouched = true;
+          if (cur.length >= 2) pieces.push(cur);
+          cur = [];
+        } else {
+          cur.push(pt);
+        }
+      }
+      if (cur.length >= 2) pieces.push(cur);
+      if (!objTouched) {
+        nextObjects.push(obj);
+      } else {
+        changed = true;
+        for (const piece of pieces) {
+          nextObjects.push({ ...obj, id: uid('str'), points: piece });
+        }
+      }
+    }
+    if (changed) {
+      if (!erasePushedHistory) {
+        pushHistory(tab);
+        erasePushedHistory = true;
+      }
+      tab.objects = nextObjects;
+      render();
+      scheduleSave();
+    }
+  }
+
+  function applyEraserStep(tab, x1, y1, x2, y2) {
+    if (eraserMode === 'partial') {
+      eraseStrokePieces(tab, x1, y1, x2, y2);
+      return;
+    }
+    const hit = findTopObjectAt(x2, y2);
+    if (hit) {
+      if (!erasePushedHistory) {
+        pushHistory(tab);
+        erasePushedHistory = true;
+      }
+      tab.objects = tab.objects.filter(o => o.id !== hit.id);
+      if (selectedId === hit.id) {
+        selectedId = null;
+        updateAxisBarUI();
+      }
+      render();
+      scheduleSave();
+    }
+  }
+
   function setTool(tool) {
     currentTool = tool;
+      if (tool === 'pen') {
+        syncPen1WithBg(true);
+        setColor(pen1Color, true);
+      } else if (tool === 'marker') {
+        setColor(pen2Color, true);
+      }
     document.querySelectorAll('#toolbar .tool-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tool === tool);
     });
+    syncEraserUI();
     if (tool !== 'select') {
       selectedId = null;
       updateAxisBarUI();
@@ -2710,13 +3202,25 @@
   // ===== COLORS, STROKE SIZE, UNDO/REDO, CLEAR =====
   const customColorInput = document.getElementById('custom-color-input');
 
-  function setColor(hex) {
-    currentColor = hex;
-    customColorInput.value = hex;
-    document.querySelectorAll('#color-swatches-group .color-swatch').forEach(sw => {
-      sw.classList.toggle('active', sw.dataset.color.toLowerCase() === hex.toLowerCase());
-    });
-  }
+  function setColor(hex, fromSync) {
+      currentColor = hex;
+      if (typeof customColorInput !== 'undefined' && customColorInput) customColorInput.value = hex;
+      document.querySelectorAll('#color-swatches-group .color-swatch').forEach(sw => {
+        sw.classList.toggle('active', sw.dataset.color.toLowerCase() === hex.toLowerCase());
+      });
+      if (!fromSync) {
+        if (currentTool === 'pen') {
+          pen1Color = hex;
+          const tab = typeof getActiveTab === 'function' ? getActiveTab() : null;
+          const def1 = getDefaultPen1ForBg(tab && tab.bgColor ? tab.bgColor : '#ffffff');
+          pen1Auto = (hex.toLowerCase() === def1.toLowerCase());
+        } else if (currentTool === 'marker') {
+          pen2Color = hex;
+        }
+      }
+      updatePenIcons();
+    }
+    setTimeout(() => syncPen1WithBg(true), 0);
 
   document.querySelectorAll('#color-swatches-group .color-swatch').forEach(sw => {
     sw.addEventListener('click', () => {
@@ -2735,6 +3239,26 @@
     currentSize = Number(e.target.value) || 3;
     strokeSizeLabel.textContent = currentSize + 'px';
   });
+  const eraserSlider = document.getElementById('eraser-size-slider');
+  if (eraserSlider) {
+    eraserSlider.addEventListener('input', (e) => {
+      eraserSize = clamp(Number(e.target.value) || 16, 6, 30);
+      if (eraserMode !== 'partial') {
+        eraserMode = 'partial';
+        try { localStorage.setItem(ERASER_MODE_KEY, eraserMode); } catch (err) {}
+      }
+      try { localStorage.setItem(ERASER_SIZE_KEY, String(eraserSize)); } catch (err) {}
+      syncEraserUI();
+    });
+  }
+  document.querySelectorAll('.ed-er-mode').forEach(b => {
+    b.addEventListener('click', () => {
+      eraserMode = b.dataset.erMode === 'partial' ? 'partial' : 'whole';
+      try { localStorage.setItem(ERASER_MODE_KEY, eraserMode); } catch (err) {}
+      syncEraserUI();
+    });
+  });
+  syncEraserUI();
 
   document.getElementById('undo-btn').addEventListener('click', (e) => {
     e.currentTarget.blur();
@@ -2774,6 +3298,7 @@
   // ===== COORDINATE AXES CONTROLS =====
   const axisPropsBar = document.getElementById('axis-props-bar');
   const axisRangeVal = document.getElementById('axis-range-val');
+    window.__edGetAxis=()=>{const t=getActiveTab();return selectedId&&t?t.objects.find(o=>o.id===selectedId&&o.type==='axis'):null;};window.__edRefresh=()=>{scheduleSave();render();};window.__edPinch=(dx,dy,sc,mx,my)=>{const t=getActiveTab();if(!t||!t.camera)return;t.camera.x-=dx/t.camera.zoom;t.camera.y-=dy/t.camera.zoom;if(sc&&sc!==1&&typeof setZoom==='function'){setZoom(t.camera.zoom*sc,mx,my);}else{render();}};window.__edCancelTouch=()=>{if(!isPointerDown)return;isPointerDown=false;activePointerId=null;interactionMode=null;const t=getActiveTab();if(t&&Date.now()-(window.__edDownTs||0)<400&&t.objects.length>(window.__edDownLen??999999)){t.objects.length=window.__edDownLen;}render();};
   const axisStepVal = document.getElementById('axis-step-val');
   const axisColorSelect = document.getElementById('axis-color-select');
 
@@ -2900,6 +3425,9 @@
       sw.classList.toggle('active', sw.dataset.bg.toLowerCase() === curBg);
     });
     const curPat = tab.bgPattern || 'grid';
+      const opEl = document.getElementById('bg-pattern-opacity');
+      const opVal = document.getElementById('bg-pattern-opacity-val');
+      if (opEl && opVal) { const v = tab.bgPatternOpacity ?? 80; opEl.value = v; opVal.textContent = v + '%'; }
     document.querySelectorAll('#bg-popover [data-pattern]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.pattern === curPat);
     });
@@ -3192,44 +3720,83 @@
   const tourPrevBtn = document.getElementById('tour-prev-btn');
   const tourNextBtn = document.getElementById('tour-next-btn');
 
-  const TOUR_STEPS = [
-    {
-      targets: ['#tabs-list', '#add-tab-btn'],
-      title: '1. Вкладки учеников',
-      text: 'Создавайте отдельные доски кнопкой «+ Ученик» и свободно переключайтесь между ними. Нажмите ✏️ на вкладке для переименования, а ✕ защищён повторным подтверждением от случайного удаления.'
-    },
-    {
-      targets: ['#toolbar'],
-      title: '2. Основные инструменты рисования',
-      text: 'На левой панели собраны Выбор (V), Рука (H или Пробел), Перо (P), Маркер (M), Ластик (E) и Текст (T). Горячие клавиши работают и на русской, и на английской раскладке. Скриншоты вставляются через Ctrl+V.'
-    },
-    {
-      targets: ['#shapes-tool-btn', '[data-tool="fill"]'],
-      title: '3. Фигуры и умная заливка',
-      text: 'Кнопка «Фигуры» (S) открывает Линию, Стрелку, Прямоугольник, Круг и Треугольник с опцией заливки внутри. «Ведро» (G) аккуратно закрашивает замкнутые области под осями или меняет цвет всего фона.'
-    },
-    {
-      targets: ['#add-axis-btn'],
-      title: '4. Оси координат X/Y',
-      text: 'Добавляйте сколько угодно координатных осей на одно поле. Выделите любую ось инструментом «Выбор» (V), чтобы перетаскивать её, менять диапазон чисел (±8 — от 2 до 50), шаг деления и цвет.'
-    },
-    {
-      targets: ['#bg-open-btn'],
-      title: '5. Фон и бесконечный холст',
-      text: 'Настраивайте цвет и разметку фона (клетка, точки, линейка, тёмная или чёрная доска — оси сами станут контрастными). Перемещайте холст Пробелом, масштабируйте колёсиком и сбрасывайте зум кнопкой «100%» справа внизу.'
-    },
-    {
-      targets: ['#export-json-btn', '#import-json-btn'],
-      title: '6. Сохранение и резервные копии',
-      text: 'Весь прогресс сохраняется в браузере автоматически. Кнопки «Экспорт» и «Импорт» позволяют скачать все доски в один файл .json для бэкапа или переноса на другой компьютер.'
-    },
-    {
-      targets: ['#cloud-open-btn'],
-      title: '7. Облачный аккаунт',
-      text: 'Войдите по логину и паролю, чтобы синхронизировать доски между разными устройствами. Сессия запоминается в браузере — вводить данные при каждом заходе не придётся.'
+      const isMobileTutorial = () => window.innerWidth <= 768 || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+    function getTourSteps() {
+      const mob = isMobileTutorial();
+      const steps = [
+        {
+          targets: ['#tabs-list', '#add-tab-btn'],
+          title: '1. Вкладки учеников',
+          text: mob
+            ? 'Создавайте доски кнопкой «+ Ученик» и листайте их пальцем. ✎ переименовывает вкладку, × защищён повторным нажатием.'
+            : 'Создавайте отдельные доски кнопкой «+ Ученик». ✎ переименовывает вкладку, × защищён повторным подтверждением.'
+        },
+        {
+          targets: ['#toolbar'],
+          title: '2. Инструменты и навигация',
+          text: mob
+            ? 'Слева: Выбор, Рука, Карандаш 1, Карандаш 2, Ластик и Текст. У Ластика два режима («Целиком» и «Частью») и размер 6–30px. Двигайте и зумируйте холст двумя пальцами — рисование при этом блокируется.'
+            : 'Слева: Выбор, Рука (Пробел), Карандаш 1, Карандаш 2, Ластик (режимы «Целиком» и «Частью», 6–30px) и Текст. Горячие клавиши настраиваются в «⚙ Настройки». Скриншоты вставляются через Ctrl+V.'
+        },
+        {
+          targets: ['#shapes-tool-btn', '[data-tool="fill"]'],
+          title: '3. 2D/3D фигуры и заливка',
+          text: mob
+            ? '«Фигуры» открывают 2D (линия, стрелка, прямоугольник, круг, треугольник) и 3D-фигуры для стереометрии. Выделенную фигуру можно двигать, крутить и менять размер. «Ведро» закрашивает области.'
+            : '«Фигуры» открывают 2D и 3D-фигуры (стереометрия). Выделенную фигуру можно вращать и масштабировать. «Ведро» закрашивает замкнутые области или фон.'
+        },
+        {
+          targets: ['#add-axis-btn'],
+          title: '4. Оси координат и графики ƒ(x)',
+          text: mob
+            ? 'Новая ось X/Y встаёт ровно по клеткам, а шаг меняется по целым клеткам (пока ось не сдвинута вручную). Выделите ось, чтобы скрыть/показать «123 Цифры», сменить диапазон или построить «f(x) График».'
+            : 'Новая ось X/Y привязывается к узлам сетки и масштабируется по клеткам, пока вы не сдвинете её вручную. Выделите ось: кнопка «123 Цифры» скрывает числа, а «f(x) График» строит несколько функций на одной оси.'
+        },
+        {
+          targets: ['#ref-open-btn', '#sym-open-btn'],
+          title: '5. Справочник, таблицы и знаки',
+          text: mob
+            ? 'Формулы 7–11 классов, таблица тригонометрии и мат. знаки с поиском. Нажмите для копирования или зажмите и перетащите на доску — размер подстроится под текущий зум.'
+            : 'Формулы 7–11 классов, таблица тригонометрии и знаки с поиском. Перетаскивайте их мышью на доску (размер подстраивается под зум), а знаки масштабируйте колёсиком.'
+        },
+        {
+          targets: ['#bg-open-btn'],
+          title: '6. Фон, яркость сетки и масштаб',
+          text: mob
+            ? 'Выбирайте фон (клетка, точки, линейка, тёмная доска) и «Яркость сетки» (0–100%). При отдалении клетки адаптивно объединяются, чтобы сетка не рябила. Сброс зума — «100%» справа внизу.'
+            : 'Настраивайте фон (клетка, точки, линейка, тёмная доска) и «Яркость сетки» (0–100%). При отдалении сетка автоматически укрупняет клетки для чёткости. Двигайте холст Пробелом, зумируйте колёсиком, сброс — «100%».'
+        },
+        {
+          targets: ['.ed-collab-btn'],
+          title: '7. Совместный доступ',
+          text: mob
+            ? 'Нажмите «Доступ» сверху, чтобы получить постоянный код только для этой доски. Остальные вкладки останутся закрытыми.'
+            : 'Нажмите «Доступ» для постоянной ссылки на текущую доску. У каждой вкладки свой код (меняется кнопкой «Пересоздать код»).'
+        },
+        {
+          targets: ['#export-json-btn', '#import-json-btn'],
+          title: '8. Резервные копии',
+          text: mob
+            ? 'Прогресс сохраняется автоматически. Кнопки ⬇ и ⬆ сверху позволяют экспортировать и импортировать все доски в файле .json.'
+            : 'Прогресс сохраняется автоматически. «Экспорт» и «Импорт» позволяют сохранить или перенести все доски в файле .json.'
+        },
+        {
+          targets: ['#cloud-open-btn'],
+          title: '9. Облачный аккаунт',
+          text: mob
+            ? 'Нажмите на кнопку аккаунта сверху справа и войдите, чтобы синхронизировать доски между телефоном, планшетом и ПК.'
+            : 'Войдите по логину и паролю, чтобы синхронизировать доски между устройствами. Сессия запоминается.'
+        }
+      ];
+      if (!mob) {
+        steps.push({
+          targets: ['#ed-settings-btn'],
+          title: '10. Настройки клавиш (ПК)',
+          text: 'Нажмите «⚙ Настройки», чтобы переназначить горячие клавиши инструментов на любые буквы (RU/EN) или цифры (0–9), убрать лишние клавиши или сбросить настройки по умолчанию.'
+        });
+      }
+      return steps;
     }
-  ];
-
   let tourIndex = 0;
   let onboardingFlowActive = false;
 
@@ -3253,7 +3820,7 @@
 
   function positionTourStep() {
     if (tourOverlay.classList.contains('hidden')) return;
-    const step = TOUR_STEPS[tourIndex];
+    const step = getTourSteps()[tourIndex];
     if (!step) return;
     const rect = getUnionRect(step.targets);
     const pad = 8;
@@ -3289,15 +3856,15 @@
   }
 
   function renderTourStep() {
-    const step = TOUR_STEPS[tourIndex];
-    tourStepBadge.textContent = `Шаг ${tourIndex + 1} из ${TOUR_STEPS.length}`;
+    const step = getTourSteps()[tourIndex];
+    tourStepBadge.textContent = `Шаг ${tourIndex + 1} из ${getTourSteps().length}`;
     tourTitle.textContent = step.title;
     tourText.textContent = step.text;
     tourPrevBtn.disabled = tourIndex === 0;
-    tourNextBtn.textContent = tourIndex === TOUR_STEPS.length - 1 ? 'Завершить' : 'Далее';
+    tourNextBtn.textContent = tourIndex === getTourSteps().length - 1 ? 'Завершить' : 'Далее';
 
     tourDots.innerHTML = '';
-    for (let i = 0; i < TOUR_STEPS.length; i++) {
+    for (let i = 0; i < getTourSteps().length; i++) {
       const dot = document.createElement('span');
       dot.className = 'tour-dot' + (i === tourIndex ? ' active' : '');
       tourDots.appendChild(dot);
@@ -3359,7 +3926,7 @@
   });
 
   tourNextBtn.addEventListener('click', () => {
-    if (tourIndex < TOUR_STEPS.length - 1) {
+    if (tourIndex < getTourSteps().length - 1) {
       tourIndex++;
       renderTourStep();
     } else {
@@ -3456,15 +4023,7 @@
 
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-    if (code === 'KeyV') { closePopovers(); setTool('select'); }
-    else if (code === 'KeyH') { closePopovers(); setTool('pan'); }
-    else if (code === 'KeyP') { closePopovers(); setTool('pen'); }
-    else if (code === 'KeyM') { closePopovers(); setTool('marker'); }
-    else if (code === 'KeyE') { closePopovers(); setTool('eraser'); }
-    else if (code === 'KeyT') { closePopovers(); setTool('text'); }
-    else if (code === 'KeyS') { closePopovers(); setTool('shape'); }
-    else if (code === 'KeyG') { closePopovers(); setTool('fill'); }
-    else if (code === 'KeyL') { closePopovers(); setTool('laser'); }
+    if (window.__edHandleToolKey && window.__edHandleToolKey(code)) { e.preventDefault(); }
   });
 
   window.addEventListener('keyup', (e) => {
@@ -3490,7 +4049,257 @@
       setTimeout(() => openWelcomeModal(true), 350);
     }
   } catch (e) {}
+Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:typeof renderTabs==='function'?renderTabs:undefined});
+})();
+
+    const bgOpInput = document.getElementById('bg-pattern-opacity');
+    if (bgOpInput) bgOpInput.addEventListener('input', (e) => {
+      const tab = getActiveTab(); if (!tab) return;
+      const v = Number(e.target.value);
+      tab.bgPatternOpacity = v;
+      const lbl = document.getElementById('bg-pattern-opacity-val');
+      if (lbl) lbl.textContent = v + '%';
+      render(); scheduleSave();
+    });
+  </script>
+<script src="/ref-materials.js?v=3"></script>
+<script src="/mobile-touch.js?v=3"></script>
+<script src="/collab-room.js?v=17"></script>
+<script src="/axis-graph.js?v=1"></script>
+
+<div id="ed-settings-modal" class="hidden">
+  <div class="ed-set-box">
+    <div class="ed-set-head">
+      <span>⚙ Настройки</span>
+      <button id="ed-set-close" class="btn btn-sm" style="border:none;background:transparent;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+        <div class="ed-set-sub">Курсор рисования</div>
+    <div id="ed-cur-seg" style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" class="btn btn-sm ed-cur-opt" data-cur="crosshair" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;"><span>✚</span><span>Базовый (+)</span></button>
+      <button type="button" class="btn btn-sm ed-cur-opt" data-cur="pen" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Карандаш</span></button>
+    </div>
+    <div class="ed-set-sub">Инструменты — горячие клавиши (ПК)</div>
+    <div id="ed-set-list" class="ed-set-list"></div>
+    <div class="ed-set-foot">
+      <button id="ed-set-reset" class="btn btn-sm">Сбросить по умолчанию</button>
+      <button id="ed-set-done" class="btn btn-sm btn-primary">Готово</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = 'ed_tool_hotkeys_v1';
+  (() => {
+    const CUR_KEY = 'ed_cursor_style_v1';
+    const syncCurBtns = () => {
+      let cur = 'crosshair';
+      try { cur = localStorage.getItem(CUR_KEY) || 'crosshair'; } catch (e) {}
+      document.querySelectorAll('.ed-cur-opt').forEach(b => {
+        b.classList.toggle('btn-primary', b.dataset.cur === cur);
+      });
+    };
+    document.querySelectorAll('.ed-cur-opt').forEach(b => {
+      b.addEventListener('click', () => {
+        try { localStorage.setItem(CUR_KEY, b.dataset.cur === 'pen' ? 'pen' : 'crosshair'); } catch (e) {}
+        syncCurBtns();
+        if (typeof window.refreshBoardCursor === 'function') window.refreshBoardCursor();
+      });
+    });
+    const resetBtn = document.getElementById('ed-set-reset');
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      try { localStorage.setItem(CUR_KEY, 'crosshair'); } catch (e) {}
+      syncCurBtns();
+      if (typeof window.refreshBoardCursor === 'function') window.refreshBoardCursor();
+    });
+    syncCurBtns();
+  })();
+  const TOOLS = [
+    { id: 'select', name: 'Выбор (Курсор)', defCode: 'KeyV', defLabel: 'V', sel: '[data-tool="select"]' },
+    { id: 'pan',    name: 'Рука',           defCode: 'KeyH', defLabel: 'H', sel: '[data-tool="pan"]' },
+    { id: 'pen',    name: 'Карандаш 1',           defCode: 'KeyP', defLabel: 'P', sel: '[data-tool="pen"]' },
+    { id: 'marker', name: 'Карандаш 2',         defCode: 'KeyM', defLabel: 'M', sel: '[data-tool="marker"]' },
+    { id: 'eraser', name: 'Ластик',         defCode: 'KeyE', defLabel: 'E', sel: '[data-tool="eraser"]' },
+    { id: 'text',   name: 'Текст',          defCode: 'KeyT', defLabel: 'T', sel: '[data-tool="text"]' },
+    { id: 'shape',  name: 'Фигуры',         defCode: 'KeyS', defLabel: 'S', sel: '#shapes-tool-btn, [data-tool="shape"]' },
+    { id: 'fill',   name: 'Заливка',        defCode: 'KeyG', defLabel: 'G', sel: '[data-tool="fill"]' },
+    { id: 'laser',  name: 'Указка',         defCode: 'KeyL', defLabel: 'L', sel: '[data-tool="laser"]' }
+  ];
+
+  const getDefaults = () => {
+    const obj = {};
+    TOOLS.forEach(t => { obj[t.id] = { code: t.defCode, label: t.defLabel }; });
+    return obj;
+  };
+
+  let keyMap = getDefaults();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && typeof saved === 'object') keyMap = { ...keyMap, ...saved };
+  } catch (e) {}
+
+  const saveMap = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(keyMap)); } catch (e) {} };
+
+  const syncToolbarLabels = () => {
+    TOOLS.forEach(t => {
+      const btn = document.querySelector('#toolbar ' + t.sel);
+      if (!btn) return;
+      const badge = btn.querySelector('.tool-shortcut, .tool-key, kbd, span:last-child');
+      if (!badge) return;
+      const cfg = keyMap[t.id];
+      if (!cfg || !cfg.code) {
+        badge.textContent = '';
+        badge.style.display = 'none';
+      } else {
+        badge.textContent = cfg.label;
+        badge.style.display = '';
+      }
+    });
+  };
+
+  let recordingTool = null;
+
+  window.__edHandleToolKey = (code) => {
+    const modal = document.getElementById('ed-settings-modal');
+    if (recordingTool || (modal && !modal.classList.contains('hidden'))) return false;
+    for (const t of TOOLS) {
+      const cfg = keyMap[t.id];
+      if (cfg && cfg.code === code) {
+        const btn = document.querySelector('#toolbar ' + t.sel);
+        if (btn) btn.click();
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const renderList = () => {
+    const list = document.getElementById('ed-set-list');
+    if (!list) return;
+    list.innerHTML = '';
+    TOOLS.forEach(t => {
+      const cfg = keyMap[t.id];
+      const row = document.createElement('div');
+      row.className = 'ed-set-row';
+      const isRec = recordingTool === t.id;
+      const label = isRec ? 'Нажмите...' : (cfg && cfg.code ? cfg.label : 'Нет');
+      const cls = 'ed-key-btn' + (isRec ? ' recording' : (!cfg || !cfg.code ? ' empty' : ''));
+      row.innerHTML = `<span>${t.name}</span>
+        <div class="ed-set-ctrl">
+          <button class="${cls}" data-bind="${t.id}">${label}</button>
+          <button class="ed-key-del" data-clear="${t.id}" title="Убрать клавишу">✕</button>
+        </div>`;
+      list.appendChild(row);
+    });
+  };
+
+  const isAllowedCode = (code) =>
+    /^Key[A-Z]$/.test(code) || /^Digit[0-9]$/.test(code) ||
+    ['BracketLeft','BracketRight','Semicolon','Quote','Comma','Period','Backquote'].includes(code);
+
+  window.addEventListener('keydown', (e) => {
+    if (!recordingTool) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.code === 'Escape') { recordingTool = null; renderList(); return; }
+    if (!isAllowedCode(e.code)) return;
+
+    const lbl = (e.key && e.key.length === 1) ? e.key.toUpperCase() : e.code.replace(/^Key|^Digit/, '');
+    // Снимаем дубликат с других инструментов
+    TOOLS.forEach(t => {
+      if (keyMap[t.id] && keyMap[t.id].code === e.code) keyMap[t.id] = null;
+    });
+    keyMap[recordingTool] = { code: e.code, label: lbl };
+    recordingTool = null;
+    saveMap();
+    syncToolbarLabels();
+    renderList();
+  }, true);
+
+  document.addEventListener('click', (e) => {
+    const modal = document.getElementById('ed-settings-modal');
+    if (e.target.closest('#ed-settings-btn')) {
+      recordingTool = null;
+      renderList();
+      modal.classList.remove('hidden');
+    } else if (e.target.closest('#ed-set-close') || e.target.closest('#ed-set-done') || e.target === modal) {
+      recordingTool = null;
+      modal.classList.add('hidden');
+    } else if (e.target.closest('#ed-set-reset')) {
+      recordingTool = null;
+      keyMap = getDefaults();
+      saveMap();
+      syncToolbarLabels();
+      renderList();
+    } else if (e.target.dataset && e.target.dataset.bind) {
+      recordingTool = e.target.dataset.bind;
+      renderList();
+    } else if (e.target.dataset && e.target.dataset.clear) {
+      keyMap[e.target.dataset.clear] = null;
+      if (recordingTool === e.target.dataset.clear) recordingTool = null;
+      saveMap();
+      syncToolbarLabels();
+      renderList();
+    }
+  });
+
+  syncToolbarLabels();
 })();
 </script>
+
+<style id="ed-popover-fix">
+.popover {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  max-width: calc(100vw - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+</style>
+<script id="ed-popover-fix-js">
+(() => {
+  const pad = 12;
+  const clamp = (el) => {
+    if (!el || el.classList.contains('hidden')) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return;
+    if (r.bottom > vh - pad || r.top < pad) {
+      const newTop = Math.max(pad, Math.min(r.top, vh - r.height - pad));
+      if (Math.abs(newTop - r.top) > 1) {
+        el.style.bottom = 'auto';
+        el.style.top = Math.round(newTop) + 'px';
+      }
+    }
+    if (r.right > vw - pad || r.left < pad) {
+      const newLeft = Math.max(pad, Math.min(r.left, vw - r.width - pad));
+      if (Math.abs(newLeft - r.left) > 1) {
+        el.style.right = 'auto';
+        el.style.left = Math.round(newLeft) + 'px';
+      }
+    }
+  };
+  const schedule = (el) => requestAnimationFrame(() => clamp(el));
+  const obs = new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (!m.target.classList.contains('hidden')) schedule(m.target);
+    }
+  });
+  const init = () => {
+    document.querySelectorAll('.popover').forEach((el) => {
+      obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.popover:not(.hidden)').forEach(clamp);
+  });
+})();
+</script>
+
 </body>
 </html>

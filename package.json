@@ -1,0 +1,24 @@
+{
+  "name": "edu-desk",
+  "version": "1.0.0",
+  "description": "",
+  "main": "worker.js",
+  "scripts": {
+    "start": "node local-server.mjs",
+    "dev": "wrangler dev --port 8085"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rttr201011-prog/Edu-Desk.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rttr201011-prog/Edu-Desk/issues"
+  },
+  "homepage": "https://github.com/rttr201011-prog/Edu-Desk#readme",
+  "devDependencies": {
+    "wrangler": "^4.166.0"
+  }
+}
