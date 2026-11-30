@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script>
+(function(){
+  window.__ED_SERVER_ORIGIN = 'http://89.125.140.157:8085';
+  if (location.protocol === 'file:') {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      if (typeof input === 'string' && input.startsWith('/api/')) {
+        return origFetch(window.__ED_SERVER_ORIGIN + input, init);
+      }
+      return origFetch(input, init);
+    };
+  }
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>EduBoard Pro 3.4 — Интерактивная доска преподавателя</title>
@@ -4610,10 +4625,13 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     });
   };
   const buildShareUrl = (r, role, key) => {
-    const base = location.origin + location.pathname + '?room=' + encodeURIComponent(r);
+    const base = (location.protocol === 'file:' && window.__ED_SERVER_ORIGIN)
+      ? (window.__ED_SERVER_ORIGIN.replace(/\/+$/, '') + '/?room=' + encodeURIComponent(r))
+      : (location.origin + location.pathname + '?room=' + encodeURIComponent(r));
     return role === 'view' ? base + '&role=view' : (key ? base + '&k=' + encodeURIComponent(key) : base);
   };
   const syncUrlWithActiveTab = () => {
+    if (location.protocol === 'file:') return;
     const tab = getTab(), r = getTabRoom(tab);
     let target = location.pathname;
     if (r) { const m = getTabMeta(tab); target = location.pathname + '?room=' + encodeURIComponent(r) + (m.role === 'view' ? '&role=view' : (m.key ? '&k=' + encodeURIComponent(m.key) : '')); }

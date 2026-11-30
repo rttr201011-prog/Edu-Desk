@@ -130,10 +130,13 @@
     });
   };
   const buildShareUrl = (r, role, key) => {
-    const base = location.origin + location.pathname + '?room=' + encodeURIComponent(r);
+    const base = (location.protocol === 'file:' && window.__ED_SERVER_ORIGIN)
+      ? (window.__ED_SERVER_ORIGIN.replace(/\/+$/, '') + '/?room=' + encodeURIComponent(r))
+      : (location.origin + location.pathname + '?room=' + encodeURIComponent(r));
     return role === 'view' ? base + '&role=view' : (key ? base + '&k=' + encodeURIComponent(key) : base);
   };
   const syncUrlWithActiveTab = () => {
+    if (location.protocol === 'file:') return;
     const tab = getTab(), r = getTabRoom(tab);
     let target = location.pathname;
     if (r) { const m = getTabMeta(tab); target = location.pathname + '?room=' + encodeURIComponent(r) + (m.role === 'view' ? '&role=view' : (m.key ? '&k=' + encodeURIComponent(m.key) : '')); }
