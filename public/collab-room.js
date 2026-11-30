@@ -220,7 +220,13 @@
         const raw = (pop.querySelector('#ed-c-join-inp').value || '').trim(); if (!raw) return;
         let code = raw, key = '', role = 'view';
         if (raw.includes('room=')) {
-          try { const u = new URL(raw, location.origin); code = (u.searchParams.get('room') || '').trim().replace(/[^a-zA-Z0-9_-]/g, ''); key = (u.searchParams.get('k') || '').trim().replace(/[^a-zA-Z0-9_-]/g, ''); role = ((u.searchParams.get('role') || '').toLowerCase() === 'view' || !key) ? 'view' : 'admin'; } catch (e) {}
+          try {
+            const baseOrigin = (location.protocol === 'file:' && window.__ED_SERVER_ORIGIN) ? window.__ED_SERVER_ORIGIN : (location.origin && location.origin !== 'null' ? location.origin : 'http://89.125.140.157:8085');
+            const u = new URL(raw, baseOrigin);
+            code = (u.searchParams.get('room') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            key = (u.searchParams.get('k') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            role = ((u.searchParams.get('role') || '').toLowerCase() === 'view' || !key) ? 'view' : 'admin';
+          } catch (e) {}
         } else { code = raw.replace(/[^a-zA-Z0-9_-]/g, ''); }
         if (code) { lockedUrlRoom = ''; enterRoomForTab(tab, code, false, role, key); }
       };
