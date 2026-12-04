@@ -221,7 +221,7 @@
         let code = raw, key = '', role = 'view';
         if (raw.includes('room=')) {
           try {
-            const baseOrigin = (location.protocol === 'file:' && window.__ED_SERVER_ORIGIN) ? window.__ED_SERVER_ORIGIN : (location.origin && location.origin !== 'null' ? location.origin : 'http://89.125.140.157:8085');
+            const baseOrigin = (location.protocol === 'file:' && window.__ED_SERVER_ORIGIN) ? window.__ED_SERVER_ORIGIN : (location.origin && location.origin !== 'null' ? location.origin : 'https://edudesk.duckdns.org:8443');
             const u = new URL(raw, baseOrigin);
             code = (u.searchParams.get('room') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
             key = (u.searchParams.get('k') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
