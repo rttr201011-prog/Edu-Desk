@@ -290,8 +290,9 @@
     if (typeof render === 'function') render();
   };
 
-  const serializeSingleTab = (tab) => ({ singleTab: true, tab: { name: tab.name, bgColor: tab.bgColor, bgPattern: tab.bgPattern, objects: Array.isArray(tab.objects) ? tab.objects : [] } });
-  const tabHash = (tab) => JSON.stringify({ name: tab.name, bgColor: tab.bgColor, bgPattern: tab.bgPattern, objects: Array.isArray(tab.objects) ? tab.objects : [] });
+  const getStereo = () => (typeof window.__edGetStereoState === 'function' ? window.__edGetStereoState() : null);
+  const serializeSingleTab = (tab) => ({ singleTab: true, tab: { name: tab.name, bgColor: tab.bgColor, bgPattern: tab.bgPattern, objects: Array.isArray(tab.objects) ? tab.objects : [], stereo3d: getStereo() } });
+  const tabHash = (tab) => JSON.stringify({ name: tab.name, bgColor: tab.bgColor, bgPattern: tab.bgPattern, objects: Array.isArray(tab.objects) ? tab.objects : [], stereo3d: (tab && tab.stereo3d !== undefined) ? tab.stereo3d : getStereo() });
 
   const pushActiveTab = async () => {
     const tab = getTab(), r = getTabRoom(tab);
@@ -350,6 +351,7 @@
       const h = tabHash(srcTab); if (h === hashMap[r] && !force) return;
       tab.name = srcTab.name || tab.name; tab.bgColor = srcTab.bgColor || tab.bgColor; tab.bgPattern = srcTab.bgPattern || tab.bgPattern;
       tab.objects = Array.isArray(srcTab.objects) ? srcTab.objects : []; hashMap[r] = h;
+      if (srcTab.stereo3d && typeof window.__edSetStereoState === 'function') window.__edSetStereoState(srcTab.stereo3d);
       if (curRev === 0 && tab.objects.length > 0) focusBoardObjects(tab);
       if (typeof renderTabs === 'function') renderTabs();
       if (typeof render === 'function') render();
