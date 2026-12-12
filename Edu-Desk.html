@@ -5199,6 +5199,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     shape: 'pyr4',
     dims: { a: 4, b: 4, h: 4.5 },
     vertexLabels: {},
+    vertexOffsets: {},
     extraPoints: [], // { id, label, kind: 'edge'|'line'|'free', edgeIdx?, t?, lineId?, s?, pos?: {x,y,z} }
     lines: [],       // { id, p1Id, p2Id, infNeg: false, infPos: false, color }
     sections: [],    // { id, pointIds: [], color }
@@ -5239,6 +5240,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     shape: stereoState.shape,
     dims: stereoState.dims,
     vertexLabels: stereoState.vertexLabels,
+    vertexOffsets: stereoState.vertexOffsets,
     extraPoints: stereoState.extraPoints,
     lines: stereoState.lines,
     sections: stereoState.sections,
@@ -5248,6 +5250,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     stereoState.shape = incoming.shape;
     stereoState.dims = Object.assign({ a: 4, b: 4, h: 4.5 }, incoming.dims || {});
     stereoState.vertexLabels = incoming.vertexLabels || {};
+    stereoState.vertexOffsets = incoming.vertexOffsets || {};
     stereoState.extraPoints = Array.isArray(incoming.extraPoints) ? incoming.extraPoints : [];
     stereoState.lines = Array.isArray(incoming.lines) ? incoming.lines : [];
     stereoState.sections = Array.isArray(incoming.sections) ? incoming.sections : [];
@@ -5261,6 +5264,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
       shape: stereoState.shape,
       dims: stereoState.dims,
       vertexLabels: stereoState.vertexLabels,
+      vertexOffsets: stereoState.vertexOffsets,
       extraPoints: stereoState.extraPoints,
       lines: stereoState.lines,
       sections: stereoState.sections,
@@ -5274,6 +5278,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     stereoState.shape = snap.shape || stereoState.shape;
     stereoState.dims = snap.dims || stereoState.dims;
     stereoState.vertexLabels = snap.vertexLabels || {};
+    stereoState.vertexOffsets = snap.vertexOffsets || {};
     stereoState.extraPoints = snap.extraPoints || [];
     stereoState.lines = snap.lines || [];
     stereoState.sections = snap.sections || [];
@@ -5289,6 +5294,12 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     const geo = buildShapeGeometry(stereoState.shape, stereoState.dims);
     geo.verts.forEach((v) => {
       if (stereoState.vertexLabels[v.id]) v.label = stereoState.vertexLabels[v.id];
+      const off = stereoState.vertexOffsets && stereoState.vertexOffsets[v.id];
+      if (off) {
+        v.x += off.x || 0;
+        v.y += off.y || 0;
+        v.z += off.z || 0;
+      }
     });
     return geo;
   }
@@ -5985,6 +5996,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
         pushUndo();
         stereoState.shape = k;
         stereoState.vertexLabels = {};
+        stereoState.vertexOffsets = {};
         stereoState.extraPoints = [];
         stereoState.lines = [];
         stereoState.sections = [];
@@ -6496,13 +6508,35 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
       }
     }
     if (editMode === 'edge' && selectedEdgeIdx !== null && lastGeoCache) {
-      const dk = (lastGeoCache.geo.edgeDims && lastGeoCache.geo.edgeDims[selectedEdgeIdx]) || 'a';
-      const dir = (e.deltaY > 0 ? 1 : -1) * (stereoState.invertWheel ? -1 : 1);
-      stereoState.dims[dk] = Math.max(0.8, Math.min(10, Number(stereoState.dims[dk] || 4) + dir * 0.25));
-      saveState();
-      render3D();
-      hud.textContent = `Длина ребра (${dk}): ${stereoState.dims[dk].toFixed(2)}`;
-      return;
+      const pair = lastGeoCache.geo.edges[selectedEdgeIdx];
+      if (pair) {
+        const v1 = lastGeoCache.geo.verts[pair[0]];
+        const v2 = lastGeoCache.geo.verts[pair[1]];
+        const curLen = dist3(v1, v2);
+        const dir = norm(sub(v2, v1));
+        const step = (e.deltaY > 0 ? 1 : -1) * (stereoState.invertWheel ? -1 : 1) * 0.25;
+        const nextLen = Math.max(0.6, Math.min(18, curLen + step));
+        const actualDelta = nextLen - curLen;
+        if (Math.abs(actualDelta) > 1e-6 && len(dir) > 1e-6) {
+          if (!stereoState.vertexOffsets) stereoState.vertexOffsets = {};
+          const o1 = stereoState.vertexOffsets[v1.id] || { x: 0, y: 0, z: 0 };
+          const o2 = stereoState.vertexOffsets[v2.id] || { x: 0, y: 0, z: 0 };
+          stereoState.vertexOffsets[v1.id] = {
+            x: o1.x - dir.x * (actualDelta / 2),
+            y: o1.y - dir.y * (actualDelta / 2),
+            z: o1.z - dir.z * (actualDelta / 2),
+          };
+          stereoState.vertexOffsets[v2.id] = {
+            x: o2.x + dir.x * (actualDelta / 2),
+            y: o2.y + dir.y * (actualDelta / 2),
+            z: o2.z + dir.z * (actualDelta / 2),
+          };
+          saveState();
+          render3D();
+          hud.textContent = `Длина ребра ${v1.label}${v2.label}: ${nextLen.toFixed(2)}`;
+        }
+        return;
+      }
     }
     const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
     stereoState.cam.zoom = Math.max(20, Math.min(260, stereoState.cam.zoom * f));
