@@ -5538,6 +5538,19 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
       display: flex; align-items: center; justify-content: space-between;
       font-size: 15px; font-weight: 700;
     }
+    #st3d-rename-pop {
+      position: absolute; z-index: 40; display: none;
+      background: #0f172a; border: 1px solid #3b82f6; border-radius: 10px;
+      padding: 8px 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      color: #f8fafc; gap: 6px; align-items: center;
+    }
+    #st3d-rename-pop.open { display: flex; }
+    #st3d-rename-inp {
+      width: 72px; padding: 4px 7px; border-radius: 6px;
+      border: 1px solid #475569; background: #1e293b; color: #fff;
+      font-size: 13px; font-weight: 600; outline: none;
+    }
+    #st3d-rename-inp:focus { border-color: #60a5fa; }
     @media (max-width: 768px) {
       #ed-stereo-workspace { flex-direction: column; top: 88px; }
       .st3d-left { width: 100%; height: 210px; border-right: none; border-bottom: 1px solid #1e293b; }
@@ -5564,16 +5577,14 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
 
       <div>
         <div class="st3d-sec-title">Построение</div>
-        <button class="st3d-btn" id="st3d-section-btn" style="width:100%;">⬡ Замкнуть сечение</button>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="st3d-btn" id="st3d-section-btn" style="width:100%;">⬡ Замкнуть сечение</button>
+          <button class="st3d-btn" id="st3d-settings-open" style="width:100%;">⚙️ Настройки стереометрии</button>
+        </div>
         <div id="st3d-mode-badge" style="display:none;margin-top:6px;padding:6px 8px;border-radius:8px;background:#1e3a8a;border:1px solid #3b82f6;font-size:11.5px;color:#dbeafe;justify-content:space-between;align-items:center;gap:6px;">
           <span id="st3d-mode-badge-txt"></span>
           <button type="button" id="st3d-mode-exit" style="background:#2563eb;color:#fff;border:none;border-radius:5px;padding:2px 6px;cursor:pointer;font-size:11px;">✕</button>
         </div>
-      </div>
-
-      <div>
-        <div class="st3d-sec-title">Точки (клик — переименовать)</div>
-        <div class="st3d-verts-list" id="st3d-verts-list"></div>
       </div>
 
       <div style="display:flex;gap:6px;margin-top:auto;">
@@ -5584,8 +5595,13 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
 
     <div class="st3d-canvas-wrap">
       <canvas id="ed-stereo-canvas"></canvas>
+      <div id="st3d-rename-pop">
+        <span style="font-size:12px;color:#93c5fd;font-weight:600;">Переименовать:</span>
+        <input id="st3d-rename-inp" type="text" maxlength="6" placeholder="A">
+        <button type="button" id="st3d-rename-ok" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;font-weight:600;">OK</button>
+        <button type="button" id="st3d-rename-cancel" style="background:#334155;color:#e2e8f0;border:none;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:12px;">✕</button>
+      </div>
       <div class="st3d-top-hud">
-        <button class="st3d-mini-btn" id="st3d-settings-open">⚙️ Настройки</button>
         <button class="st3d-mini-btn" id="st3d-reset-cam">🎯 Сброс камеры</button>
         <button class="st3d-mini-btn" id="st3d-close-btn">✕ К доске 2D</button>
       </div>
@@ -5636,6 +5652,9 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
   const ctx = canvas.getContext('2d');
   const hud = ws.querySelector('#st3d-hud');
   const settingsModal = ws.querySelector('#st3d-settings-modal');
+  const renamePop = ws.querySelector('#st3d-rename-pop');
+  const renameInp = ws.querySelector('#st3d-rename-inp');
+  let renameTargetPt = null;
 
   let editMode = 'none'; // 'none' | 'face' | 'edge'
   let sectionMode = false;
@@ -5939,6 +5958,18 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     });
 
     lastGeoCache.sortedFaces = sortedFaces;
+    updateRenamePopPos(projPts);
+  }
+
+  function updateRenamePopPos(projPts) {
+    if (!renameTargetPt || !renamePop.classList.contains('open')) return;
+    const pr = projPts && projPts[renameTargetPt.id];
+    if (!pr) { renamePop.classList.remove('open'); renameTargetPt = null; return; }
+    const wrap = canvas.parentElement.getBoundingClientRect();
+    const x = Math.max(8, Math.min(wrap.width - 230, pr.sx + 12));
+    const y = Math.max(8, Math.min(wrap.height - 46, pr.sy - 18));
+    renamePop.style.left = Math.round(x) + 'px';
+    renamePop.style.top = Math.round(y) + 'px';
   }
 
   // ===== SIDEBAR CONTROLS =====
@@ -5982,35 +6013,43 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
       badge.style.display = 'none';
     }
     ws.querySelector('#st3d-section-btn').classList.toggle('active', sectionMode);
-
-    const vList = ws.querySelector('#st3d-verts-list');
-    vList.innerHTML = '';
-    const geo = getGeo();
-    getAllPoints(geo).forEach((p) => {
-      const chip = document.createElement('button');
-      chip.className = 'st3d-vchip';
-      chip.textContent = p.label;
-      chip.title = 'Нажмите, чтобы переименовать точку ' + p.label;
-      chip.onclick = () => promptRenamePoint(p);
-      vList.appendChild(chip);
-    });
   }
 
   function promptRenamePoint(pt) {
-    const next = prompt(`Новое обозначение для точки "${pt.label}":`, pt.label);
-    if (next === null) return;
-    const clean = next.trim().slice(0, 6);
-    if (!clean) return;
-    pushUndo();
-    if (pt.isVertex) {
-      stereoState.vertexLabels[pt.id] = clean;
-    } else {
-      const ep = stereoState.extraPoints.find((x) => x.id === pt.id);
-      if (ep) ep.label = clean;
+    renameTargetPt = pt;
+    renameInp.value = pt.label;
+    renamePop.classList.add('open');
+    if (lastGeoCache) updateRenamePopPos(lastGeoCache.projPts);
+    setTimeout(() => { renameInp.focus(); renameInp.select(); }, 10);
+  }
+
+  function commitRename() {
+    if (!renameTargetPt) return;
+    const clean = renameInp.value.trim().slice(0, 6);
+    if (clean) {
+      pushUndo();
+      if (renameTargetPt.isVertex) {
+        stereoState.vertexLabels[renameTargetPt.id] = clean;
+      } else {
+        const ep = stereoState.extraPoints.find((x) => x.id === renameTargetPt.id);
+        if (ep) ep.label = clean;
+      }
+      saveState();
     }
-    saveState();
+    renameTargetPt = null;
+    renamePop.classList.remove('open');
     renderAll();
   }
+
+  ws.querySelector('#st3d-rename-ok').onclick = commitRename;
+  ws.querySelector('#st3d-rename-cancel').onclick = () => {
+    renameTargetPt = null;
+    renamePop.classList.remove('open');
+  };
+  renameInp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
+    if (e.key === 'Escape') { renameTargetPt = null; renamePop.classList.remove('open'); }
+  });
 
   function renderAll() {
     renderSidebar();
