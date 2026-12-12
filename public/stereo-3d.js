@@ -1594,6 +1594,7 @@
     tabBtn.classList.toggle('active', open);
     if (open) renderAll();
   }
+  window.__edSetStereoOpen = setStereoOpen;
 
   tabBtn.onclick = () => setStereoOpen(!isOpen);
   ws.querySelector('#st3d-close-btn').onclick = () => setStereoOpen(false);

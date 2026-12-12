@@ -3795,13 +3795,39 @@ window.addEventListener('paste', (e) => {
           text: 'Нажмите «⚙ Настройки», чтобы переназначить горячие клавиши инструментов на любые буквы (RU/EN) или цифры (0–9), убрать лишние клавиши или сбросить настройки по умолчанию.'
         });
       }
-      steps.push({
-        targets: ['#ed-stereo-tab-btn'],
-        title: (mob ? '10' : '11') + '. Стереометрия 3D',
-        text: mob
-          ? 'Перейдите в «🧊 Стереометрия 3D» справа от «Знаков»! Там 8 3D-фигур: крутите 1 пальцем, зумируйте двумя. Нажмите на ребро — появится точка (двигается по ребру); 2 точки — прямая (повторный тап продлит в бесконечность). Повторный тап по точке — «Переименовать». В «⚙️ Настройки» — изменение грани/ребра кнопками ➕/➖.'
-          : 'Нажмите «🧊 Стереометрия 3D» справа от «Знаков», чтобы перейти в 3D-пространство! Клик по ребру ставит точку (двигается вдоль ребра); 2 точки проводят прямую, повторный клик продлевает её в бесконечность с автопересечениями. Повторный клик по точке — «Переименовать» (Delete/Backspace — удалить). В «⚙️ Настройки» — изменение грани и отдельного ребра, всё синхронизируется в «Доступ».'
-      });
+      steps.push(
+        {
+          targets: ['#ed-stereo-tab-btn'],
+          title: (mob ? '10' : '11') + '. Стереометрия 3D',
+          nextLabel: 'Открыть',
+          stereoOpen: false,
+          text: mob
+            ? 'Последний раздел — «🧊 Стереометрия 3D» справа от «Знаков». Нажмите «Открыть», чтобы перейти в 3D-пространство и посмотреть как оно работает.'
+            : 'Последний раздел — «🧊 Стереометрия 3D» справа от «Знаков». Нажмите «Открыть», чтобы перейти в 3D-пространство и изучить его возможности.'
+        },
+        {
+          targets: ['#st3d-shapes-list'],
+          title: (mob ? '11' : '12') + '. 3D-фигуры с вершинами',
+          stereoOpen: true,
+          text: 'Выберите любую из 8 фигур (тетраэдр, пирамиды, куб, параллелепипед, призмы, октаэдр). Вершины подписываются автоматически (A, B, C, S / A1..D1).'
+        },
+        {
+          targets: ['#ed-stereo-canvas'],
+          title: (mob ? '12' : '13') + '. Вращение, точки и прямые',
+          stereoOpen: true,
+          text: mob
+            ? 'Крутите сцену 1 пальцем, зумируйте двумя. Нажмите на ребро — появится точка (можно двигать по ребру). Нажмите 2 точки — проведётся прямая; повторный тап по конечной точке или хвостику продлит её в бесконечность с автопересечениями. Повторный тап по точке открывает «Переименовать» и удаление.'
+            : 'Крутите сцену ЛКМ, зумируйте колёсиком. Клик по ребру ставит точку (двигается вдоль ребра). Клик по 2 точкам проводит прямую; повторный клик по конечной точке или хвостику продлевает её в бесконечность и находит пересечения. Повторный клик по точке — «Переименовать» (Delete/Backspace — удалить).'
+        },
+        {
+          targets: ['#st3d-section-btn', '#st3d-settings-open'],
+          title: (mob ? '13' : '14') + '. Сечения и настройки 3D',
+          stereoOpen: true,
+          text: mob
+            ? '«⬡ Замкнуть сечение» закрашивает контур по выбранным точкам. В «⚙️ Настройки стереометрии» включается изменение отдельной грани или ребра (кнопками ➕/➖). Всё синхронизируется по кнопке «Доступ».'
+            : '«⬡ Замкнуть сечение» закрашивает контур по выбранным точкам. В «⚙️ Настройки стереометрии» включается изменение отдельной грани или отдельного ребра колёсиком мыши. Всё синхронизируется по кнопке «Доступ».'
+        }
+      );
       return steps;
     }
   let tourIndex = 0;
@@ -3863,20 +3889,24 @@ window.addEventListener('paste', (e) => {
   }
 
   function renderTourStep() {
-    const step = getTourSteps()[tourIndex];
-    tourStepBadge.textContent = `Шаг ${tourIndex + 1} из ${getTourSteps().length}`;
+    const steps = getTourSteps();
+    const step = steps[tourIndex];
+    if (typeof window.__edSetStereoOpen === 'function') {
+      window.__edSetStereoOpen(Boolean(step.stereoOpen));
+    }
+    tourStepBadge.textContent = `Шаг ${tourIndex + 1} из ${steps.length}`;
     tourTitle.textContent = step.title;
     tourText.textContent = step.text;
     tourPrevBtn.disabled = tourIndex === 0;
-    tourNextBtn.textContent = tourIndex === getTourSteps().length - 1 ? 'Завершить' : 'Далее';
+    tourNextBtn.textContent = step.nextLabel || (tourIndex === steps.length - 1 ? 'Завершить' : 'Далее');
 
     tourDots.innerHTML = '';
-    for (let i = 0; i < getTourSteps().length; i++) {
+    for (let i = 0; i < steps.length; i++) {
       const dot = document.createElement('span');
       dot.className = 'tour-dot' + (i === tourIndex ? ' active' : '');
       tourDots.appendChild(dot);
     }
-    requestAnimationFrame(positionTourStep);
+    requestAnimationFrame(() => requestAnimationFrame(positionTourStep));
   }
 
   function openWelcomeModal(isFirstVisit = false) {
@@ -3903,13 +3933,12 @@ window.addEventListener('paste', (e) => {
   }
 
   function endTour() {
-    const wasLast = tourIndex >= getTourSteps().length - 1;
     tourOverlay.classList.add('hidden');
+    if (typeof window.__edSetStereoOpen === 'function') {
+      window.__edSetStereoOpen(false);
+    }
     if (onboardingFlowActive) {
       finishOnboardingPrompt();
-    } else if (wasLast) {
-      const stBtn = document.getElementById('ed-stereo-tab-btn');
-      if (stBtn) stBtn.click();
     }
   }
 
