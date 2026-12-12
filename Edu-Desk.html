@@ -3761,13 +3761,6 @@ window.addEventListener('paste', (e) => {
             : '«Фигуры» открывают 2D и 3D-фигуры (стереометрия). Выделенную фигуру можно вращать и масштабировать. «Ведро» закрашивает замкнутые области или фон.'
         },
         {
-          targets: ['#ed-stereo-tab-btn'],
-          title: '4. Стереометрия 3D',
-          text: mob
-            ? 'Отдельное 3D-пространство с 8 фигурами (тетраэдр, пирамиды, куб, призмы, октаэдр). Крутите 1 пальцем, зумируйте двумя. Нажмите на ребро — появится точка (можно двигать по ребру); нажмите 2 точки — прямая (повторный тап по концу продлит в бесконечность). Повторный тап по точке открывает «Переименовать» и удаление. В «⚙️ Настройки» есть изменение грани/ребра кнопками +/−.'
-            : 'Полноценное 3D-пространство с 8 фигурами и автоименами вершин. Вращайте ЛКМ, зумируйте колёсиком. Клик по ребру ставит точку (двигается по ребру); 2 точки проводят прямую с вытянутыми концами, повторный клик продлевает её в бесконечность и находит пересечения. Повторный клик по точке — «Переименовать» (Delete/Backspace — удалить). В «⚙️ Настройки» — изменение грани/ребра, всё синхронизируется в «Доступ».'
-        },
-        {
           targets: ['#add-axis-btn'],
           title: '4. Оси координат и графики ƒ(x)',
           text: mob
@@ -3817,6 +3810,13 @@ window.addEventListener('paste', (e) => {
           text: 'Нажмите «⚙ Настройки», чтобы переназначить горячие клавиши инструментов на любые буквы (RU/EN) или цифры (0–9), убрать лишние клавиши или сбросить настройки по умолчанию.'
         });
       }
+      steps.push({
+        targets: ['#ed-stereo-tab-btn'],
+        title: (mob ? '10' : '11') + '. Стереометрия 3D',
+        text: mob
+          ? 'Перейдите в «🧊 Стереометрия 3D» справа от «Знаков»! Там 8 3D-фигур: крутите 1 пальцем, зумируйте двумя. Нажмите на ребро — появится точка (двигается по ребру); 2 точки — прямая (повторный тап продлит в бесконечность). Повторный тап по точке — «Переименовать». В «⚙️ Настройки» — изменение грани/ребра кнопками ➕/➖.'
+          : 'Нажмите «🧊 Стереометрия 3D» справа от «Знаков», чтобы перейти в 3D-пространство! Клик по ребру ставит точку (двигается вдоль ребра); 2 точки проводят прямую, повторный клик продлевает её в бесконечность с автопересечениями. Повторный клик по точке — «Переименовать» (Delete/Backspace — удалить). В «⚙️ Настройки» — изменение грани и отдельного ребра, всё синхронизируется в «Доступ».'
+      });
       return steps;
     }
   let tourIndex = 0;
@@ -3918,9 +3918,13 @@ window.addEventListener('paste', (e) => {
   }
 
   function endTour() {
+    const wasLast = tourIndex >= getTourSteps().length - 1;
     tourOverlay.classList.add('hidden');
     if (onboardingFlowActive) {
       finishOnboardingPrompt();
+    } else if (wasLast) {
+      const stBtn = document.getElementById('ed-stereo-tab-btn');
+      if (stBtn) stBtn.click();
     }
   }
 
@@ -5474,17 +5478,10 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
 
   // ===== UI MOUNTING =====
   const css = `
-    #ed-stereo-tab-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      height: 32px; padding: 0 11px; border-radius: 8px;
-      border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8;
-      font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
-      flex-shrink: 0; transition: all .15s;
-    }
-    #ed-stereo-tab-btn:hover { background: #dbeafe; }
     #ed-stereo-tab-btn.active {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #fff; border-color: #1d4ed8; box-shadow: 0 2px 8px rgba(37,99,235,0.28);
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
     }
     #ed-stereo-workspace {
       position: fixed; left: 0; right: 0; bottom: 0; top: 49px;
@@ -5591,6 +5588,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
   const tabBtn = document.createElement('button');
   tabBtn.id = 'ed-stereo-tab-btn';
   tabBtn.type = 'button';
+  tabBtn.className = 'btn btn-sm';
   tabBtn.innerHTML = '🧊 Стереометрия 3D';
   tabBtn.title = 'Открыть 3D пространство для стереометрии';
 
@@ -6647,8 +6645,13 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
   });
 
   const mount = () => {
+    const symBtn = document.getElementById('sym-open-btn');
+    if (symBtn && !document.getElementById('ed-stereo-tab-btn')) {
+      symBtn.insertAdjacentElement('afterend', tabBtn);
+      return;
+    }
     const wrapper = document.querySelector('#header .tabs-wrapper');
-    if (wrapper && !document.getElementById('ed-stereo-tab-btn')) {
+    if (!symBtn && wrapper && !document.getElementById('ed-stereo-tab-btn')) {
       wrapper.appendChild(tabBtn);
     }
   };

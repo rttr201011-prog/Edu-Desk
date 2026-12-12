@@ -442,17 +442,10 @@
 
   // ===== UI MOUNTING =====
   const css = `
-    #ed-stereo-tab-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      height: 32px; padding: 0 11px; border-radius: 8px;
-      border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8;
-      font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
-      flex-shrink: 0; transition: all .15s;
-    }
-    #ed-stereo-tab-btn:hover { background: #dbeafe; }
     #ed-stereo-tab-btn.active {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #fff; border-color: #1d4ed8; box-shadow: 0 2px 8px rgba(37,99,235,0.28);
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
     }
     #ed-stereo-workspace {
       position: fixed; left: 0; right: 0; bottom: 0; top: 49px;
@@ -559,6 +552,7 @@
   const tabBtn = document.createElement('button');
   tabBtn.id = 'ed-stereo-tab-btn';
   tabBtn.type = 'button';
+  tabBtn.className = 'btn btn-sm';
   tabBtn.innerHTML = '🧊 Стереометрия 3D';
   tabBtn.title = 'Открыть 3D пространство для стереометрии';
 
@@ -1615,8 +1609,13 @@
   });
 
   const mount = () => {
+    const symBtn = document.getElementById('sym-open-btn');
+    if (symBtn && !document.getElementById('ed-stereo-tab-btn')) {
+      symBtn.insertAdjacentElement('afterend', tabBtn);
+      return;
+    }
     const wrapper = document.querySelector('#header .tabs-wrapper');
-    if (wrapper && !document.getElementById('ed-stereo-tab-btn')) {
+    if (!symBtn && wrapper && !document.getElementById('ed-stereo-tab-btn')) {
       wrapper.appendChild(tabBtn);
     }
   };
