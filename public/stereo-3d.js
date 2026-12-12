@@ -36,6 +36,7 @@
     const h = Math.max(0.8, Number(dims.h) || 4);
     const verts = [];
     const edges = [];
+    const edgeDims = [];
     const faces = []; // { verts: [idx...], dimKey: 'a'|'b'|'h' }
 
     const addV = (id, label, x, y, z) => {
@@ -53,6 +54,7 @@
       }
       addV('v3', 'S', 0, yTop, 0);
       edges.push([0, 1], [1, 2], [2, 0], [0, 3], [1, 3], [2, 3]);
+      edgeDims.push('a', 'a', 'a', 'h', 'h', 'h');
       faces.push(
         { verts: [0, 2, 1], dimKey: 'a' },
         { verts: [0, 1, 3], dimKey: 'h' },
@@ -67,6 +69,7 @@
       addV('v3', 'D', -hx, y0, -hz);
       addV('v4', 'S', 0, yTop, 0);
       edges.push([0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [1, 4], [2, 4], [3, 4]);
+      edgeDims.push('a', 'b', 'a', 'b', 'h', 'h', 'h', 'h');
       faces.push(
         { verts: [0, 3, 2, 1], dimKey: 'h' },
         { verts: [0, 1, 4], dimKey: 'b' },
@@ -84,6 +87,7 @@
       addV('v6', 'S', 0, yTop, 0);
       for (let i = 0; i < 6; i++) {
         edges.push([i, (i + 1) % 6], [i, 6]);
+        edgeDims.push('a', 'h');
         faces.push({ verts: [i, (i + 1) % 6, 6], dimKey: 'a' });
       }
       faces.push({ verts: [5, 4, 3, 2, 1, 0], dimKey: 'h' });
@@ -97,9 +101,12 @@
       coords.forEach(([x, z], i) => addV('v' + i, bot[i], x, -hy, z));
       coords.forEach(([x, z], i) => addV('v' + (i + 4), top[i], x, hy, z));
       const sideDims = type === 'cube' ? ['a', 'a', 'a', 'a'] : ['b', 'a', 'b', 'a'];
+      const eHorizDims = type === 'cube' ? ['a', 'a', 'a', 'a'] : ['a', 'b', 'a', 'b'];
+      const eVertDim = type === 'cube' ? 'a' : 'h';
       for (let i = 0; i < 4; i++) {
         const n = (i + 1) % 4;
         edges.push([i, n], [i + 4, n + 4], [i, i + 4]);
+        edgeDims.push(eHorizDims[i], eHorizDims[i], eVertDim);
         faces.push({ verts: [i, n, n + 4, i + 4], dimKey: sideDims[i] });
       }
       faces.push(
@@ -120,6 +127,7 @@
       for (let i = 0; i < 3; i++) {
         const n = (i + 1) % 3;
         edges.push([i, n], [i + 3, n + 3], [i, i + 3]);
+        edgeDims.push('a', 'a', 'h');
         faces.push({ verts: [i, n, n + 3, i + 3], dimKey: 'a' });
       }
       faces.push({ verts: [2, 1, 0], dimKey: 'h' }, { verts: [3, 4, 5], dimKey: 'h' });
@@ -138,6 +146,7 @@
       for (let i = 0; i < 6; i++) {
         const n = (i + 1) % 6;
         edges.push([i, n], [i + 6, n + 6], [i, i + 6]);
+        edgeDims.push('a', 'a', 'h');
         faces.push({ verts: [i, n, n + 6, i + 6], dimKey: 'a' });
       }
       faces.push({ verts: [5, 4, 3, 2, 1, 0], dimKey: 'h' }, { verts: [6, 7, 8, 9, 10, 11], dimKey: 'h' });
@@ -152,11 +161,12 @@
       for (let i = 0; i < 4; i++) {
         const n = (i + 1) % 4;
         edges.push([i, n], [i, 4], [i, 5]);
+        edgeDims.push('a', 'h', 'h');
         faces.push({ verts: [i, n, 4], dimKey: 'a' }, { verts: [n, i, 5], dimKey: 'h' });
       }
     }
 
-    return { verts, edges, faces };
+    return { verts, edges, edgeDims, faces };
   }
 
   // ===== STATE =====
@@ -487,6 +497,22 @@
       font-weight: 600; cursor: pointer; backdrop-filter: blur(6px);
     }
     .st3d-mini-btn:hover { background: #1e293b; border-color: #60a5fa; }
+    #st3d-settings-modal {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center;
+    }
+    #st3d-settings-modal.open { display: flex; }
+    .st3d-modal-card {
+      width: 360px; max-width: 92vw; background: #0f172a;
+      border: 1px solid #334155; border-radius: 14px; padding: 16px;
+      color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .st3d-modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 15px; font-weight: 700;
+    }
     @media (max-width: 768px) {
       #ed-stereo-workspace { flex-direction: column; top: 88px; }
       .st3d-left { width: 100%; height: 210px; border-right: none; border-bottom: 1px solid #1e293b; }
@@ -512,39 +538,17 @@
       </div>
 
       <div>
-        <div class="st3d-sec-title">Режим</div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <button class="st3d-btn" id="st3d-edit-face-btn">📐 Изменение грани</button>
-          <button class="st3d-btn" id="st3d-section-btn">⬡ Замкнуть сечение</button>
-        </div>
-        <div id="st3d-face-hint" style="display:none;font-size:11.5px;color:#93c5fd;margin-top:5px;">
-          Нажмите на грань фигуры и крутите колёсико мыши для изменения её размера.
+        <div class="st3d-sec-title">Построение</div>
+        <button class="st3d-btn" id="st3d-section-btn" style="width:100%;">⬡ Замкнуть сечение</button>
+        <div id="st3d-mode-badge" style="display:none;margin-top:6px;padding:6px 8px;border-radius:8px;background:#1e3a8a;border:1px solid #3b82f6;font-size:11.5px;color:#dbeafe;justify-content:space-between;align-items:center;gap:6px;">
+          <span id="st3d-mode-badge-txt"></span>
+          <button type="button" id="st3d-mode-exit" style="background:#2563eb;color:#fff;border:none;border-radius:5px;padding:2px 6px;cursor:pointer;font-size:11px;">✕</button>
         </div>
       </div>
 
       <div>
         <div class="st3d-sec-title">Точки (клик — переименовать)</div>
         <div class="st3d-verts-list" id="st3d-verts-list"></div>
-      </div>
-
-      <div>
-        <div class="st3d-sec-title">Настройки</div>
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin-bottom:5px;">
-          <input type="checkbox" id="st3d-dashed-chk" ${stereoState.dashedHidden ? 'checked' : ''}>
-          <span>Пунктир невидимых рёбер</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin-bottom:5px;">
-          <input type="checkbox" id="st3d-grid-chk" ${stereoState.showGrid ? 'checked' : ''}>
-          <span>Сетка плоскости</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;margin-bottom:6px;">
-          <input type="checkbox" id="st3d-invwheel-chk" ${stereoState.invertWheel ? 'checked' : ''}>
-          <span>Инверсия колёсика грани</span>
-        </label>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <span style="font-size:12px;color:#94a3b8;">Цвет линий:</span>
-          <input type="color" id="st3d-color-inp" value="${stereoState.activeColor}" style="width:32px;height:24px;border:none;background:none;cursor:pointer;">
-        </div>
       </div>
 
       <div style="display:flex;gap:6px;margin-top:auto;">
@@ -556,11 +560,48 @@
     <div class="st3d-canvas-wrap">
       <canvas id="ed-stereo-canvas"></canvas>
       <div class="st3d-top-hud">
+        <button class="st3d-mini-btn" id="st3d-settings-open">⚙️ Настройки</button>
         <button class="st3d-mini-btn" id="st3d-reset-cam">🎯 Сброс камеры</button>
         <button class="st3d-mini-btn" id="st3d-close-btn">✕ К доске 2D</button>
       </div>
       <div class="st3d-hud" id="st3d-hud">
         Зажмите ЛКМ на пустом месте — вращение. Клик по ребру — новая точка. Клик по 2 точкам — прямая (повторный клик по конечной точке или хвостику продлит её).
+      </div>
+    </div>
+
+    <div id="st3d-settings-modal">
+      <div class="st3d-modal-card">
+        <div class="st3d-modal-head">
+          <span>⚙️ Настройки стереометрии</span>
+          <button type="button" class="st3d-mini-btn" id="st3d-settings-close">✕</button>
+        </div>
+        <div>
+          <div class="st3d-sec-title">Редактирование фигуры (клик + колёсико)</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="st3d-btn active" data-st-editmode="none">✏️ Обычный режим (достроение)</button>
+            <button type="button" class="st3d-btn" data-st-editmode="face">📐 Изменение грани</button>
+            <button type="button" class="st3d-btn" data-st-editmode="edge">📏 Изменение рёбер</button>
+          </div>
+        </div>
+        <div>
+          <div class="st3d-sec-title">Вид и управление</div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;margin-bottom:6px;">
+            <input type="checkbox" id="st3d-dashed-chk" ${stereoState.dashedHidden ? 'checked' : ''}>
+            <span>Пунктир невидимых рёбер</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;margin-bottom:6px;">
+            <input type="checkbox" id="st3d-grid-chk" ${stereoState.showGrid ? 'checked' : ''}>
+            <span>Сетка плоскости</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;margin-bottom:8px;">
+            <input type="checkbox" id="st3d-invwheel-chk" ${stereoState.invertWheel ? 'checked' : ''}>
+            <span>Инверсия колёсика (грань / ребро)</span>
+          </label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:12.5px;color:#94a3b8;">Цвет линий и сечений:</span>
+            <input type="color" id="st3d-color-inp" value="${stereoState.activeColor}" style="width:36px;height:26px;border:none;background:none;cursor:pointer;">
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -569,10 +610,12 @@
   const canvas = ws.querySelector('#ed-stereo-canvas');
   const ctx = canvas.getContext('2d');
   const hud = ws.querySelector('#st3d-hud');
+  const settingsModal = ws.querySelector('#st3d-settings-modal');
 
-  let editFaceMode = false;
+  let editMode = 'none'; // 'none' | 'face' | 'edge'
   let sectionMode = false;
   let selectedFaceIdx = null;
+  let selectedEdgeIdx = null;
   let pendingPointId = null;
   let lastLinePair = null; // { lineId, p1Id, p2Id }
   let sectionPoints = [];
@@ -708,9 +751,9 @@
         else ctx.lineTo(pr.sx, pr.sy);
       });
       ctx.closePath();
-      if (selectedFaceIdx === idx) {
+      if (editMode === 'face' && selectedFaceIdx === idx) {
         ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
-      } else if (editFaceMode && hoveredFaceIdx === idx && vis) {
+      } else if (editMode === 'face' && hoveredFaceIdx === idx && vis) {
         ctx.fillStyle = 'rgba(96, 165, 250, 0.24)';
       } else {
         ctx.fillStyle = vis ? 'rgba(59, 130, 246, 0.09)' : 'rgba(15, 23, 42, 0.06)';
@@ -768,7 +811,10 @@
       ctx.beginPath();
       ctx.moveTo(p1.sx, p1.sy);
       ctx.lineTo(p2.sx, p2.sy);
-      if (!editFaceMode && hoveredEdgeIdx === eIdx) {
+      if (editMode === 'edge' && selectedEdgeIdx === eIdx) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 4.0;
+      } else if (editMode !== 'face' && hoveredEdgeIdx === eIdx) {
         ctx.strokeStyle = '#facc15';
         ctx.lineWidth = 3.2;
       } else if (isFront) {
@@ -784,7 +830,7 @@
     });
 
     // Edge hover preview dot
-    if (!editFaceMode && hoveredEdgeIdx !== null && !hoveredPointId) {
+    if (editMode === 'none' && hoveredEdgeIdx !== null && !hoveredPointId) {
       const [i1, i2] = geo.edges[hoveredEdgeIdx];
       const a = geo.verts[i1], b = geo.verts[i2];
       const pos = {
@@ -888,6 +934,7 @@
         pendingPointId = null;
         lastLinePair = null;
         selectedFaceIdx = null;
+        selectedEdgeIdx = null;
         sectionPoints = [];
         saveState();
         renderAll();
@@ -895,8 +942,20 @@
       shapesEl.appendChild(b);
     });
 
-    ws.querySelector('#st3d-edit-face-btn').classList.toggle('active', editFaceMode);
-    ws.querySelector('#st3d-face-hint').style.display = editFaceMode ? 'block' : 'none';
+    ws.querySelectorAll('[data-st-editmode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.stEditmode === editMode);
+    });
+    const badge = ws.querySelector('#st3d-mode-badge');
+    const badgeTxt = ws.querySelector('#st3d-mode-badge-txt');
+    if (editMode === 'face') {
+      badge.style.display = 'flex';
+      badgeTxt.textContent = '📐 Изменение грани';
+    } else if (editMode === 'edge') {
+      badge.style.display = 'flex';
+      badgeTxt.textContent = '📏 Изменение рёбер';
+    } else {
+      badge.style.display = 'none';
+    }
     ws.querySelector('#st3d-section-btn').classList.toggle('active', sectionMode);
 
     const vList = ws.querySelector('#st3d-verts-list');
@@ -933,21 +992,37 @@
     render3D();
   }
 
-  ws.querySelector('#st3d-edit-face-btn').onclick = () => {
-    editFaceMode = !editFaceMode;
-    if (editFaceMode) sectionMode = false;
+  function setEditMode(mode) {
+    editMode = mode;
+    if (mode !== 'none') sectionMode = false;
     selectedFaceIdx = null;
+    selectedEdgeIdx = null;
     pendingPointId = null;
     renderSidebar();
-    hud.textContent = editFaceMode
-      ? 'Нажмите на грань фигуры и крутите колёсико мыши, чтобы изменить её размер.'
-      : 'Обычный режим: зажмите ЛКМ для вращения, клик по ребру — точка, по 2 точкам — прямая.';
+    if (mode === 'face') {
+      hud.textContent = 'Режим грани: нажмите на грань фигуры и крутите колёсико мыши.';
+    } else if (mode === 'edge') {
+      hud.textContent = 'Режим рёбер: нажмите на ребро фигуры и крутите колёсико мыши.';
+    } else {
+      hud.textContent = 'Обычный режим: зажмите ЛКМ для вращения, клик по ребру — точка, по 2 точкам — прямая.';
+    }
     render3D();
-  };
+  }
+
+  ws.querySelector('#st3d-settings-open').onclick = () => settingsModal.classList.add('open');
+  ws.querySelector('#st3d-settings-close').onclick = () => settingsModal.classList.remove('open');
+  settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove('open'); };
+  ws.querySelectorAll('[data-st-editmode]').forEach((b) => {
+    b.onclick = () => {
+      setEditMode(b.dataset.stEditmode);
+      settingsModal.classList.remove('open');
+    };
+  });
+  ws.querySelector('#st3d-mode-exit').onclick = () => setEditMode('none');
 
   ws.querySelector('#st3d-section-btn').onclick = () => {
     sectionMode = !sectionMode;
-    if (sectionMode) { editFaceMode = false; selectedFaceIdx = null; }
+    if (sectionMode) { editMode = 'none'; selectedFaceIdx = null; selectedEdgeIdx = null; }
     sectionPoints = [];
     pendingPointId = null;
     renderSidebar();
@@ -1060,8 +1135,12 @@
   function updateCursor(hit) {
     if (ptrDown && ptrMode === 'orbit') { canvas.style.cursor = 'grabbing'; return; }
     if (ptrDown && ptrMode === 'drag_pt') { canvas.style.cursor = 'move'; return; }
-    if (editFaceMode) {
+    if (editMode === 'face') {
       canvas.style.cursor = (hit && hit.faceIdx !== null) ? 'pointer' : 'grab';
+      return;
+    }
+    if (editMode === 'edge') {
+      canvas.style.cursor = (hit && hit.edgeIdx !== null && hit.edgeIdx !== undefined) ? 'pointer' : 'grab';
       return;
     }
     if (hit && (hit.pt || hit.edgeIdx !== null || hit.line)) {
@@ -1084,7 +1163,7 @@
 
     if (e.button === 2 || e.shiftKey) {
       ptrMode = 'pan';
-    } else if (!editFaceMode && !sectionMode && hit.pt && hit.pt.movable) {
+    } else if (editMode === 'none' && !sectionMode && hit.pt && hit.pt.movable) {
       ptrMode = 'drag_pt';
       dragPtObj = hit.pt;
       pushUndo();
@@ -1129,11 +1208,11 @@
 
     const hit = hitTest(p.x, p.y);
     updateCursor(hit);
-    const nextPt = hit.pt ? hit.pt.id : null;
-    const nextEdge = !editFaceMode && !hit.pt ? hit.edgeIdx : null;
+    const nextPt = editMode === 'none' && hit.pt ? hit.pt.id : null;
+    const nextEdge = (editMode === 'edge' || (editMode === 'none' && !hit.pt)) ? hit.edgeIdx : null;
     const nextEdgeT = hit.edgeT || 0.5;
-    const nextLine = !editFaceMode && !hit.pt && hit.line ? hit.line.id : null;
-    const nextFace = editFaceMode ? hit.faceIdx : null;
+    const nextLine = editMode === 'none' && !hit.pt && hit.line ? hit.line.id : null;
+    const nextFace = editMode === 'face' ? hit.faceIdx : null;
     if (nextPt !== hoveredPointId || nextEdge !== hoveredEdgeIdx || nextLine !== hoveredLineId || nextFace !== hoveredFaceIdx || Math.abs(nextEdgeT - hoveredEdgeT) > 0.01) {
       hoveredPointId = nextPt;
       hoveredEdgeIdx = nextEdge;
@@ -1162,11 +1241,21 @@
     updateCursor(hit);
 
     // Face edit mode: click face to select for wheel resizing
-    if (editFaceMode) {
+    if (editMode === 'face') {
       selectedFaceIdx = hit.faceIdx !== null ? hit.faceIdx : null;
       hud.textContent = selectedFaceIdx !== null
         ? 'Грань выбрана! Крутите колёсико мыши для изменения размера.'
         : 'Нажмите на грань фигуры, чтобы выбрать её.';
+      render3D();
+      return;
+    }
+
+    // Edge edit mode: click edge to select for wheel resizing
+    if (editMode === 'edge') {
+      selectedEdgeIdx = (hit.edgeIdx !== null && hit.edgeIdx !== undefined) ? hit.edgeIdx : null;
+      hud.textContent = selectedEdgeIdx !== null
+        ? 'Ребро выбрано! Крутите колёсико мыши для изменения его длины.'
+        : 'Нажмите на ребро фигуры, чтобы выбрать его.';
       render3D();
       return;
     }
@@ -1287,7 +1376,7 @@
 
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    if (editFaceMode && selectedFaceIdx !== null && lastGeoCache) {
+    if (editMode === 'face' && selectedFaceIdx !== null && lastGeoCache) {
       const fObj = lastGeoCache.geo.faces[selectedFaceIdx];
       if (fObj) {
         const dk = fObj.dimKey || 'a';
@@ -1295,9 +1384,18 @@
         stereoState.dims[dk] = Math.max(0.8, Math.min(10, Number(stereoState.dims[dk] || 4) + dir * 0.25));
         saveState();
         render3D();
-        hud.textContent = `Размер (${dk}): ${stereoState.dims[dk].toFixed(2)}`;
+        hud.textContent = `Размер грани (${dk}): ${stereoState.dims[dk].toFixed(2)}`;
         return;
       }
+    }
+    if (editMode === 'edge' && selectedEdgeIdx !== null && lastGeoCache) {
+      const dk = (lastGeoCache.geo.edgeDims && lastGeoCache.geo.edgeDims[selectedEdgeIdx]) || 'a';
+      const dir = (e.deltaY > 0 ? 1 : -1) * (stereoState.invertWheel ? -1 : 1);
+      stereoState.dims[dk] = Math.max(0.8, Math.min(10, Number(stereoState.dims[dk] || 4) + dir * 0.25));
+      saveState();
+      render3D();
+      hud.textContent = `Длина ребра (${dk}): ${stereoState.dims[dk].toFixed(2)}`;
+      return;
     }
     const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
     stereoState.cam.zoom = Math.max(20, Math.min(260, stereoState.cam.zoom * f));
