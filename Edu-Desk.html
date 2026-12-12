@@ -5599,6 +5599,7 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
         <span style="font-size:12px;color:#93c5fd;font-weight:600;">Переименовать:</span>
         <input id="st3d-rename-inp" type="text" maxlength="6" placeholder="A">
         <button type="button" id="st3d-rename-ok" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;font-weight:600;">OK</button>
+        <button type="button" id="st3d-rename-del" title="Удалить точку (Delete)" style="background:#991b1b;color:#fecaca;border:none;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:12px;">🗑</button>
         <button type="button" id="st3d-rename-cancel" style="background:#334155;color:#e2e8f0;border:none;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:12px;">✕</button>
       </div>
       <div class="st3d-top-hud">
@@ -6041,15 +6042,57 @@ Object.assign(window,{state,getActiveTab,render,setTool,scheduleSave,renderTabs:
     renderAll();
   }
 
+  function deletePointById(ptId) {
+    if (!ptId) return false;
+    const isExtra = stereoState.extraPoints.some((x) => x.id === ptId);
+    if (!isExtra) {
+      hud.textContent = 'Основные вершины фигуры удалить нельзя (их можно только переименовать).';
+      return false;
+    }
+    pushUndo();
+    stereoState.extraPoints = stereoState.extraPoints.filter((x) => x.id !== ptId);
+    stereoState.lines = stereoState.lines.filter((l) => l.p1Id !== ptId && l.p2Id !== ptId);
+    stereoState.sections = stereoState.sections.filter((s) => !s.pointIds.includes(ptId));
+    if (pendingPointId === ptId) pendingPointId = null;
+    if (renameTargetPt && renameTargetPt.id === ptId) {
+      renameTargetPt = null;
+      renamePop.classList.remove('open');
+    }
+    saveState();
+    renderAll();
+    hud.textContent = 'Точка удалена.';
+    return true;
+  }
+
   ws.querySelector('#st3d-rename-ok').onclick = commitRename;
+  ws.querySelector('#st3d-rename-del').onclick = () => {
+    if (renameTargetPt) deletePointById(renameTargetPt.id);
+  };
   ws.querySelector('#st3d-rename-cancel').onclick = () => {
     renameTargetPt = null;
     renamePop.classList.remove('open');
   };
   renameInp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
-    if (e.key === 'Escape') { renameTargetPt = null; renamePop.classList.remove('open'); }
+    else if (e.key === 'Escape') { renameTargetPt = null; renamePop.classList.remove('open'); }
+    else if (e.key === 'Delete' || (e.key === 'Backspace' && renameInp.value === '')) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (renameTargetPt) deletePointById(renameTargetPt.id);
+    }
   });
+
+  window.addEventListener('keydown', (e) => {
+    if (!isOpen) return;
+    if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+    if (document.activeElement === renameInp) return;
+    const targetId = (renameTargetPt && renameTargetPt.id) || pendingPointId;
+    if (targetId) {
+      e.preventDefault();
+      e.stopPropagation();
+      deletePointById(targetId);
+    }
+  }, true);
 
   function renderAll() {
     renderSidebar();
